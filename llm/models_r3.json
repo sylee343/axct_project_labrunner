@@ -1,0 +1,1501 @@
+{
+ "note": [
+  "3차 실험(2026-12-07, 언어 모델의 응답을 빠르게 하기)에서 견준 설정들. llm/serve.sh 가 models.json 과 함께 읽는다 (이름이 r3- 로 시작).",
+  "group: size(작은 모델), quant(양자화), kernel(커널과 실행 방식), spec(speculative decoding).",
+  "읽을 때 하는 양자화(--quantization fp8_per_tensor 등)는 bf16 가중치를 받아 켤 때 바꾼다: 따로 받은 양자화 파일이 필요 없다.",
+  "31B 를 FP8 로 한 GPU 에 올리면 가중치가 34 GB 라, 대화 길이를 8k 로 줄여야 KV 캐시가 들어간다 (넣는 글은 3.6k 토큰 이하다).",
+  "초안 모델(google/gemma-4-*-it-assistant)은 Gemma 4 전용 speculative decoding 용 작은 모델이다. vLLM 에서는 method 를 mtp 로 준다.",
+  "Humming 커널은 켤 때 GPU 코드를 컴파일한다 (NVRTC). 환경에 든 libnvrtc-builtins 를 찾도록 LD_LIBRARY_PATH 를 준다 (안 주면 'failed to open libnvrtc-builtins.so.13.0' 으로 켜지지 않는다)."
+ ],
+ "models": {
+  "r3-12b-qat": {
+   "title": "12B 4비트 (W4A16)",
+   "repo": "google/gemma-4-12B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.5,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "size"
+  },
+  "r3-e4b": {
+   "title": "E4B (bf16)",
+   "repo": "google/gemma-4-E4B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.45,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "size"
+  },
+  "r3-e2b": {
+   "title": "E2B (bf16)",
+   "repo": "google/gemma-4-E2B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.4,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "size"
+  },
+  "r3-31b-qat-inter": {
+   "title": "31B 4비트 + 응답 시간 우선 방식",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--performance-mode",
+    "interactivity"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "kernel"
+  },
+  "r3-31b-qat-humming": {
+   "title": "31B 4비트, Humming 커널 (W4A16)",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--linear-backend",
+    "humming"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "kernel",
+   "env_vars": {
+    "LD_LIBRARY_PATH": "$HOME/miniconda3/envs/labrunner_llm/lib/python3.12/site-packages/nvidia/cu13/lib"
+   }
+  },
+  "r3-31b-qat-w4a8i": {
+   "title": "31B 4비트, Humming 커널 + 8비트 정수 활성값 (W4A8)",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "humming"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "kernel",
+   "env_vars": {
+    "VLLM_HUMMING_INPUT_QUANT_CONFIG": "{\"dtype\":\"int8\"}",
+    "LD_LIBRARY_PATH": "$HOME/miniconda3/envs/labrunner_llm/lib/python3.12/site-packages/nvidia/cu13/lib"
+   }
+  },
+  "r3-31b-qat-w4a8f": {
+   "title": "31B 4비트, Humming 커널 + FP8 활성값 (W4A8)",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "humming"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "kernel",
+   "env_vars": {
+    "VLLM_HUMMING_INPUT_QUANT_CONFIG": "{\"dtype\":\"float8e4m3\"}",
+    "LD_LIBRARY_PATH": "$HOME/miniconda3/envs/labrunner_llm/lib/python3.12/site-packages/nvidia/cu13/lib"
+   }
+  },
+  "r3-31b-fp8": {
+   "title": "31B, 읽을 때 FP8 로 양자화 (W8A8, GPU 1개)",
+   "repo": "google/gemma-4-31B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.95,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "8192",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "fp8_per_tensor"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "quant"
+  },
+  "r3-31b-mxfp4": {
+   "title": "31B, 읽을 때 MXFP4 로 양자화 (4비트, GPU 1개)",
+   "repo": "google/gemma-4-31B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "mxfp4"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "quant"
+  },
+  "r3-31b-bf16-inter": {
+   "title": "31B bf16, GPU 2개 + 응답 시간 우선 방식",
+   "repo": "google/gemma-4-31B-it",
+   "env": "labrunner_llm",
+   "gpus": 2,
+   "gpu_mem": 0.85,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--performance-mode",
+    "interactivity"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "kernel"
+  },
+  "r3-26b-inter": {
+   "title": "26B-A4B bf16, GPU 2개 + 응답 시간 우선 방식",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 2,
+   "gpu_mem": 0.8,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--performance-mode",
+    "interactivity"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "kernel",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-26b-fp8": {
+   "title": "26B-A4B, 읽을 때 FP8 로 양자화 (GPU 1개)",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "fp8_per_tensor"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "quant",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-26b-fp8b": {
+   "title": "26B-A4B, 읽을 때 FP8 블록 양자화 (GPU 1개)",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "fp8_per_block"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "quant",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-26b-mxfp4": {
+   "title": "26B-A4B, 읽을 때 MXFP4 로 양자화 (GPU 1개)",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.8,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "mxfp4"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "quant",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-31b-qat-mtp1": {
+   "title": "31B 4비트 + 초안 모델(MTP), 한 번에 1토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.93,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-31B-it-assistant\",\"num_speculative_tokens\":1}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-mtp2": {
+   "title": "31B 4비트 + 초안 모델(MTP), 한 번에 2토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.93,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-31B-it-assistant\",\"num_speculative_tokens\":2}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-mtp3": {
+   "title": "31B 4비트 + 초안 모델(MTP), 한 번에 3토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.93,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-31B-it-assistant\",\"num_speculative_tokens\":3}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-mtp4": {
+   "title": "31B 4비트 + 초안 모델(MTP), 한 번에 4토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.93,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-31B-it-assistant\",\"num_speculative_tokens\":4}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-mtp6": {
+   "title": "31B 4비트 + 초안 모델(MTP), 한 번에 6토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.93,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-31B-it-assistant\",\"num_speculative_tokens\":6}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-ngram": {
+   "title": "31B 4비트 + n-gram (넣은 글에서만 찾는다), 4토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"ngram\",\"num_speculative_tokens\":4,\"prompt_lookup_min\":2,\"prompt_lookup_max\":5}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-ngramg": {
+   "title": "31B 4비트 + n-gram, GPU 판",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"ngram_gpu\",\"num_speculative_tokens\":4,\"prompt_lookup_min\":2,\"prompt_lookup_max\":5}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-suffix": {
+   "title": "31B 4비트 + suffix, 한 번에 8토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":8}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-draft": {
+   "title": "31B 4비트 + 작은 모델(E2B)이 초안",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.95,
+   "args": [
+    "--max-model-len",
+    "8192",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"draft_model\",\"model\":\"google/gemma-4-E2B-it\",\"num_speculative_tokens\":4}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-26b-mtp1": {
+   "title": "26B-A4B bf16 (GPU 2개) + 초안 모델(MTP) 1토큰",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 2,
+   "gpu_mem": 0.8,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-26B-A4B-it-assistant\",\"num_speculative_tokens\":1}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-26b-mtp2": {
+   "title": "26B-A4B bf16 (GPU 2개) + 초안 모델(MTP) 2토큰",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 2,
+   "gpu_mem": 0.8,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-26B-A4B-it-assistant\",\"num_speculative_tokens\":2}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-26b-mtp3": {
+   "title": "26B-A4B bf16 (GPU 2개) + 초안 모델(MTP) 3토큰",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 2,
+   "gpu_mem": 0.8,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-26B-A4B-it-assistant\",\"num_speculative_tokens\":3}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-26b-mtp4": {
+   "title": "26B-A4B bf16 (GPU 2개) + 초안 모델(MTP) 4토큰",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 2,
+   "gpu_mem": 0.8,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-26B-A4B-it-assistant\",\"num_speculative_tokens\":4}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-26b-suffix": {
+   "title": "26B-A4B bf16 (GPU 2개) + suffix 8토큰",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 2,
+   "gpu_mem": 0.8,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":8}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-26b-fp8-mtp2": {
+   "title": "26B-A4B FP8 (GPU 1개) + 초안 모델(MTP), 한 번에 2토큰",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "fp8_per_tensor",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-26B-A4B-it-assistant\",\"num_speculative_tokens\":2}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-12b-qat-mtp2": {
+   "title": "12B 4비트 + 초안 모델(MTP), 한 번에 2토큰",
+   "repo": "google/gemma-4-12B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.5,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-12B-it-assistant\",\"num_speculative_tokens\":2}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-26b-fp8-mtp3": {
+   "title": "26B-A4B FP8 (GPU 1개) + 초안 모델(MTP), 한 번에 3토큰",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "fp8_per_tensor",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-26B-A4B-it-assistant\",\"num_speculative_tokens\":3}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-12b-qat-mtp3": {
+   "title": "12B 4비트 + 초안 모델(MTP), 한 번에 3토큰",
+   "repo": "google/gemma-4-12B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.5,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"mtp\",\"model\":\"google/gemma-4-12B-it-assistant\",\"num_speculative_tokens\":3}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-suffix4": {
+   "title": "31B 4비트 + suffix, 한 번에 4토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":4}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-suffix16": {
+   "title": "31B 4비트 + suffix, 한 번에 16토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":16}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-suffix32": {
+   "title": "31B 4비트 + suffix, 한 번에 32토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":32}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-suffix0": {
+   "title": "31B 4비트 + suffix 8토큰, 앞선 답을 쓰지 않음",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":8,\"suffix_decoding_corpus_tokens\":0}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "spec"
+  },
+  "r3-31b-qat-w4a8f-suffix": {
+   "title": "31B 4비트, Humming 커널(W4A8) + suffix 8토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "humming",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":8}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "combo",
+   "env_vars": {
+    "VLLM_HUMMING_INPUT_QUANT_CONFIG": "{\"dtype\":\"float8e4m3\"}",
+    "LD_LIBRARY_PATH": "$HOME/miniconda3/envs/labrunner_llm/lib/python3.12/site-packages/nvidia/cu13/lib"
+   }
+  },
+  "r3-26b-fp8-suffix": {
+   "title": "26B-A4B FP8 (GPU 1개) + suffix 8토큰",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "fp8_per_tensor",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":8}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "combo",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae"
+  },
+  "r3-12b-qat-suffix": {
+   "title": "12B 4비트 + suffix 8토큰",
+   "repo": "google/gemma-4-12B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.5,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":8}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "combo"
+  },
+  "r3-e4b-suffix": {
+   "title": "E4B + suffix",
+   "repo": "google/gemma-4-E4B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.45,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":8}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "combo"
+  },
+  "r3-31b-qat-nocache": {
+   "title": "31B 4비트, 앞부분 캐시를 끔 (견주기용)",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--disable-prefix-caching"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "kernel"
+  },
+  "r3-31b-qat-w4a8f-suffix32": {
+   "title": "31B 4비트, Humming 커널(W4A8) + suffix 32토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "humming",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":32}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "combo",
+   "env_vars": {
+    "VLLM_HUMMING_INPUT_QUANT_CONFIG": "{\"dtype\":\"float8e4m3\"}",
+    "LD_LIBRARY_PATH": "$HOME/miniconda3/envs/labrunner_llm/lib/python3.12/site-packages/nvidia/cu13/lib"
+   }
+  },
+  "r3-31b-qat-w4a8i-suffix32": {
+   "title": "31B 4비트, Humming 커널(W4A8 정수) + suffix 32토큰",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "humming",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":32}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "group": "combo",
+   "env_vars": {
+    "VLLM_HUMMING_INPUT_QUANT_CONFIG": "{\"dtype\":\"int8\"}",
+    "LD_LIBRARY_PATH": "$HOME/miniconda3/envs/labrunner_llm/lib/python3.12/site-packages/nvidia/cu13/lib"
+   }
+  }
+ }
+}

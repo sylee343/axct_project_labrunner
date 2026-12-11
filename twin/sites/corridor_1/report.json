@@ -1,0 +1,73 @@
+{
+ "site": "corridor_1",
+ "map": "maps/corridor_1",
+ "built": "2026-11-30 18:01:51",
+ "frame_yaw_deg": 0.3,
+ "cells": {
+  "map_occupied": 2032,
+  "explained_by_structure": 1573,
+  "kept_as_scanned": 276,
+  "dropped_as_transient": 41,
+  "dropped_as_small": 77,
+  "outside_model": 65
+ },
+ "map_vs_model": {
+  "occupied_cells_explained": 0.96,
+  "free_cells_inside_model_walls": 0.0051
+ },
+ "counts": {
+  "wall": 40,
+  "wall_assumed": 8,
+  "floor_corridor": 17,
+  "floor_room": 2,
+  "floor_unknown": 1,
+  "lintel": 3,
+  "base": 1,
+  "leaf": 3,
+  "panel": 2,
+  "object": 1,
+  "scanned": 82
+ },
+ "notes": [],
+ "lidar_vs_model": {
+  "structure_only": {
+   "rays": 307453,
+   "median_abs_cm": 1.7,
+   "p90_abs_cm": 62.0,
+   "bias_cm": 0.5,
+   "within_5cm": 0.725,
+   "within_10cm": 0.777,
+   "within_20cm": 0.807,
+   "model_too_far": 0.181,
+   "model_too_near": 0.012
+  },
+  "with_scanned": {
+   "rays": 307453,
+   "median_abs_cm": 1.8,
+   "p90_abs_cm": 12.1,
+   "bias_cm": -0.2,
+   "within_5cm": 0.788,
+   "within_10cm": 0.878,
+   "within_20cm": 0.915,
+   "model_too_far": 0.053,
+   "model_too_near": 0.033
+  }
+ },
+ "scene_graph": {
+  "nodes": {
+   "building": 1,
+   "floor": 1,
+   "room": 7,
+   "door": 6,
+   "place": 7,
+   "object": 14,
+   "agent": 1
+  },
+  "edges": {
+   "at": 1,
+   "connected_to": 12,
+   "part_of": 35,
+   "reachable": 6
+  }
+ }
+}

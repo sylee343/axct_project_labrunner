@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabRunner 트윈 화면 시험</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #F3F5FA; --panel: #FFFFFF; --ink: #16213A; --muted: #5B6478; --line: #D9DEE9;
+  --accent: #1D4ED8; --accent-soft: #E3ECFF; --on-accent: #FFFFFF;
+  --ok: #15803D; --warn: #B45309; --bad: #B91C1C; --wall: #8A93A6; --desk: #B98A52; --chair: #3C8D97;
+  --assumed: #B9C9DE; --leaf: #A8642A; --scanned: #D99A1F; --object: #2F8F5B; --floor: #FFFFFF; --floor2: #F6EEDF;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0E1422; --panel: #171F36; --ink: #E8ECF6; --muted: #9AA5BF; --line: #2C3757;
+          --accent: #7AA2FF; --accent-soft: #1A2850; --on-accent: #0B1330;
+          --ok: #4ADE80; --warn: #FBBF24; --bad: #F87171; --wall: #7C869C; --desk: #C79A63; --chair: #5FB3BD;
+          --assumed: #44506B; --leaf: #C98A4E; --scanned: #E0B050; --object: #4FB07A; --floor: #1E2946; --floor2: #2A2C3F; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; background: var(--panel); border-bottom: 4px solid var(--accent); }
+.brand { font-weight: 700; font-size: 17px; }
+.brand span { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 14px; }
+.badges { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { padding: 4px 10px; border-radius: 999px; font-size: 13px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.badge.ok { color: var(--ok); border-color: currentColor; }
+.badge.bad { color: var(--bad); border-color: currentColor; font-weight: 700; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 14px; padding: 14px 16px 28px; max-width: 1360px; margin: 0 auto; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } .badges { margin-left: 0; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.panel + .panel { margin-top: 14px; }
+.panel h2 { margin: 0 0 10px; font-size: 14px; color: var(--muted); font-weight: 600; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.head h2 { margin: 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 7px 14px; min-height: 38px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #05070D; }
+.video canvas { width: 100%; height: 100%; display: block; }
+.overlay { position: absolute; left: 10px; top: 8px; padding: 3px 9px; border-radius: 8px; background: rgba(5, 7, 13, .62); color: #fff;
+           font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.verdict { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-weight: 700; margin-bottom: 10px; }
+.verdict.ok { color: var(--ok); border-color: currentColor; }
+.verdict.warn { color: var(--warn); border-color: currentColor; }
+.verdict.bad { color: var(--bad); border-color: currentColor; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+td { padding: 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
+td:first-child { padding-right: 12px; }
+tr:first-child td { border-top: 0; }
+td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+td small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--line); }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+.map { width: 100%; aspect-ratio: 8.6 / 3.6; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); }
+.map canvas { width: 100%; height: 100%; display: block; }
+.drive { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 210px; margin: 12px auto 0; }
+.drive button { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: transparent; font-size: 18px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.drive button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.drive .gap { visibility: hidden; }
+.drive.off { opacity: .4; pointer-events: none; }
+.small { min-height: 38px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--line); background: transparent; }
+kbd { display: inline-block; min-width: 22px; margin: 0 1px; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px;
+      font: 12px ui-monospace, monospace; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">LabRunner <span id="subtitle">트윈 화면 시험 (Isaac Sim)</span></div>
+  <div class="badges">
+    <span class="badge" id="b-conn">연결 중</span>
+    <span class="badge" id="b-res">-</span>
+    <span class="badge" id="b-sim">-</span>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="panel">
+      <div class="head">
+        <h2>서버가 렌더링한 장면 (실시간)</h2>
+        <div class="seg" id="views">
+          <button data-view="overview" class="on">전체</button>
+          <button data-view="top">위에서</button>
+          <button data-view="follow">따라가기</button>
+        </div>
+      </div>
+      <div class="video"><canvas id="video" width="960" height="540"></canvas><div class="overlay" id="overlay">그림을 기다리는 중</div></div>
+      <p class="note">서버의 Isaac Sim 이 물리를 계산하고 그린 그림을 JPEG 로 받아 표시한다. 로봇은 TurtleBot3 크기의 임시 모형이고, 주황색 띠가 앞쪽이다.</p>
+    </div>
+    <div class="panel">
+      <div class="head">
+        <h2>같은 시뮬레이션의 상태로 브라우저가 직접 그린 지도</h2>
+        <button class="small" id="reset">처음 위치로</button>
+      </div>
+      <div class="map" id="mapbox"><canvas id="map" width="860" height="360"></canvas></div>
+      <p class="note" id="legend" hidden>진한 회색은 라이다로 잰 벽, 옅은 색은 가정으로 둔 벽, 갈색은 문짝, 노랑은 지도에 찍힌 가구, 초록은 둥근 물체, 점선은 실제 주행 경로다.</p>
+      <p class="note">위 그림과 달리 숫자(위치, 방향)만 받아서 그린다. 전송량이 아주 작아 연결이 느려도 끊기지 않는다.</p>
+    </div>
+  </section>
+  <section>
+    <div class="panel">
+      <h2>판정</h2>
+      <div class="verdict" id="verdict">측정 중</div>
+      <table>
+        <tr><td><span class="dot" id="d-fps"></span>그림 속도<small>초당 표시한 그림 수. 20 이상 양호, 10 미만 부족</small></td><td id="v-fps">-</td></tr>
+        <tr><td><span class="dot" id="d-lat"></span>화면 지연<small>서버가 찍은 뒤 여기 표시될 때까지 (중앙값 / 95%). 200 ms 이하 양호, 500 ms 초과 부족</small></td><td id="v-lat">-</td></tr>
+        <tr><td><span class="dot" id="d-rtf"></span>시뮬레이션 속도<small>실제 시간 대비 배율. 1.00 이 실시간, 0.95 이상 양호</small></td><td id="v-rtf">-</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>측정값</h2>
+      <table>
+        <tr><td>그림 크기 / 전송량</td><td id="v-size">-</td></tr>
+        <tr><td>건너뛴 그림<small>받지 못하고 지나간 그림의 비율</small></td><td id="v-skip">-</td></tr>
+        <tr><td>서버: 물리 + 렌더링</td><td id="v-render">-</td></tr>
+        <tr><td>서버: JPEG 압축</td><td id="v-encode">-</td></tr>
+        <tr><td>서버 루프</td><td id="v-loop">-</td></tr>
+        <tr><td>시계 차이 보정 / 왕복 시간<small>화면 지연 값의 오차는 왕복 시간의 절반 이내</small></td><td id="v-clock">-</td></tr>
+        <tr><td>로봇 위치 (x, y, 방향)</td><td id="v-pose">-</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <div class="head">
+        <h2>로봇 모형 움직이기</h2>
+        <div class="seg" id="modes">
+          <button data-mode="patrol" class="on">자동 순찰</button>
+          <button data-mode="manual">직접 조종</button>
+        </div>
+      </div>
+      <div class="drive off" id="drive">
+        <span class="gap"></span><button data-k="up">▲</button><span class="gap"></span>
+        <button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button>
+      </div>
+      <p class="note">직접 조종에서는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 나 방향키, 또는 위 버튼을 누르고 있는 동안 움직인다. 눌렀을 때 그림이 얼마나 빨리 따라오는지로 지연을 느껴 볼 수 있다. 속도 한계는 실제 로봇과 같다(0.22 m/s).</p>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const post = (url, body) => fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})}).catch(() => {});
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+let world = null, st = null, offset = 0, rtt = 0, connected = false;
+let last = 0, got = 0, skipped = 0;
+const lat = [], recv = [], trail = [];
+
+// 서버와 이 브라우저의 시계 차이를 구한다. 왕복 시간이 가장 짧았던 응답이 가장 정확하므로, 최근 2분 안에서 그것을 쓴다.
+const clockSamples = [];
+async function syncClock() {
+  for (let i = 0; i < 6; i++) {
+    try {
+      const t0 = Date.now();
+      const j = await (await fetch('/api/time', {cache: 'no-store'})).json();
+      const t1 = Date.now();
+      clockSamples.push({at: t1, rtt: t1 - t0, off: j.t_ms - (t0 + t1) / 2});
+    } catch (e) { /* 다음 시도 */ }
+  }
+  while (clockSamples.length && Date.now() - clockSamples[0].at > 120000) clockSamples.shift();
+  const best = clockSamples.reduce((a, b) => (!a || b.rtt < a.rtt) ? b : a, null);
+  if (best) { offset = best.off; rtt = best.rtt; }
+}
+
+// ── 그림: 가장 새 그림을 받아 그리고 곧바로 다음 것을 요청한다. 밀린 그림은 받지 않으므로 지연이 쌓이지 않는다 ──
+async function frameLoop() {
+  const canvas = $('video'), ctx = canvas.getContext('2d');
+  for (;;) {
+    try {
+      const r = await fetch('/frame.jpg?after=' + last, {cache: 'no-store'});
+      if (r.status === 204) continue;
+      if (!r.ok) throw new Error('http ' + r.status);
+      const fid = +r.headers.get('X-Frame'), cap = +r.headers.get('X-Capture-Ms');
+      const blob = await r.blob();
+      const bmp = await createImageBitmap(blob);
+      if (canvas.width !== bmp.width || canvas.height !== bmp.height) { canvas.width = bmp.width; canvas.height = bmp.height; }
+      ctx.drawImage(bmp, 0, 0);
+      if (bmp.close) bmp.close();
+      const now = performance.now();
+      lat.push(Date.now() + offset - cap);
+      if (lat.length > 90) lat.shift();
+      recv.push([now, blob.size]);
+      while (recv.length && now - recv[0][0] > 2000) recv.shift();
+      if (last && fid > last + 1 && fid - last < 1000) skipped += fid - last - 1;
+      if (fid < last) { got = 0; skipped = 0; lat.length = 0; }      // 서버를 다시 켰다
+      got++; last = fid; connected = true;
+    } catch (e) {
+      connected = false;
+      await sleep(700);
+    }
+  }
+}
+
+// ── 상태 스트림 ──
+function stateStream() {
+  const es = new EventSource('/api/stream');
+  es.onmessage = e => {
+    st = JSON.parse(e.data);
+    if (st.robot) { trail.push([st.robot.x, st.robot.y]); if (trail.length > 900) trail.shift(); }
+    setSeg('views', 'view', st.view);
+    setSeg('modes', 'mode', st.mode);
+    $('drive').classList.toggle('off', st.mode !== 'manual');
+  };
+}
+
+function setSeg(id, key, val) {
+  for (const b of $(id).children) b.classList.toggle('on', b.dataset[key] === val);
+}
+
+// ── 지도 ──
+// 지도에서 만든 환경(world.site)을 그린다. 화면 방향은 서버가 준 각도만큼 돌린다.
+let siteGeo = null;
+function siteSetup() {
+  const S = world.site, b = S.bounds, rho = (S.view_rotate_deg || 0) * Math.PI / 180, cr = Math.cos(rho), sr = Math.sin(rho);
+  const rot = (x, y) => [x * cr - y * sr, x * sr + y * cr];
+  const cs = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(p => rot(p[0], p[1]));
+  const X0 = Math.min(...cs.map(p => p[0])) - .4, X1 = Math.max(...cs.map(p => p[0])) + .4;
+  const Y0 = Math.min(...cs.map(p => p[1])) - .4, Y1 = Math.max(...cs.map(p => p[1])) + .4;
+  const c = $('map');
+  c.height = Math.round(c.width * (Y1 - Y0) / (X1 - X0));
+  $('mapbox').style.aspectRatio = `${c.width} / ${c.height}`;
+  const s = c.width / (X1 - X0);
+  siteGeo = {rho, s, pt: (x, y) => { const q = rot(x, y); return [(q[0] - X0) * s, (Y1 - q[1]) * s]; }};
+}
+function drawSite(c, g) {
+  if (!siteGeo) siteSetup();
+  const {rho, s, pt} = siteGeo, S = world.site;
+  const colors = {floor_corridor: '--floor', floor_room: '--floor2', floor_unknown: '--floor2', wall: '--wall', wall_assumed: '--assumed',
+                  leaf: '--leaf', panel: '--leaf', scanned: '--scanned', object: '--object'};
+  g.clearRect(0, 0, c.width, c.height);
+  for (const pass of [k => k.startsWith('floor'), k => !k.startsWith('floor')]) {
+    for (const p of S.polys) {
+      if (!pass(p.kind)) continue;
+      g.fillStyle = css(colors[p.kind] || '--wall'); g.beginPath();
+      p.poly.forEach((q, i) => { const a = pt(q[0], q[1]); i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); });
+      g.closePath(); g.fill();
+    }
+  }
+  for (const o of S.circles) { const a = pt(o.c[0], o.c[1]); g.fillStyle = css(colors[o.kind] || '--object'); g.beginPath(); g.arc(a[0], a[1], o.r * s, 0, 7); g.fill(); }
+  g.strokeStyle = css('--muted'); g.setLineDash([5, 5]); g.lineWidth = 1.5; g.beginPath();
+  world.patrol.forEach((p, i) => { const a = pt(p[0], p[1]); i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); });
+  g.stroke(); g.setLineDash([]);
+  g.font = '600 15px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const sp of S.spaces) { const a = pt(sp.x, sp.y); g.fillStyle = css('--muted'); g.fillText(sp.kind === 'room' ? sp.name + '호' : sp.name, a[0], a[1]); }
+  g.font = '12px system-ui, sans-serif'; g.textAlign = 'left';
+  for (const t of S.places) {
+    const a = pt(t.x, t.y); g.fillStyle = css(t.kind === 'door' ? '--leaf' : '--accent');
+    g.beginPath(); g.arc(a[0], a[1], 3.5, 0, 7); g.fill(); g.fillText(t.id, a[0] + 6, a[1] - 7);
+  }
+  if (trail.length > 1) {
+    g.strokeStyle = css('--accent'); g.globalAlpha = .5; g.lineWidth = 2; g.beginPath();
+    trail.forEach((p, i) => { const a = pt(p[0], p[1]); i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); });
+    g.stroke(); g.globalAlpha = 1;
+  }
+  if (st && st.robot) {
+    const r = st.robot, geo = world.robot, a = pt(r.x, r.y);
+    g.strokeStyle = '#F97316'; g.lineWidth = 2; g.beginPath(); g.arc(a[0], a[1], 11, 0, 7); g.stroke();      // 로봇이 작게 보여 둘레에 고리를 그린다
+    g.save(); g.translate(a[0], a[1]); g.rotate(-(r.yaw + rho));
+    g.fillStyle = css('--ink');
+    g.fillRect(-geo.rear * s, -geo.half_w * s, (geo.front + geo.rear) * s, 2 * geo.half_w * s);
+    g.fillStyle = '#F97316';
+    g.fillRect((geo.front - .05) * s, -geo.half_w * s, .05 * s, 2 * geo.half_w * s);
+    g.restore();
+  }
+}
+
+function drawMap() {
+  const c = $('map'), g = c.getContext('2d');
+  if (world && world.site) { drawSite(c, g); return; }
+  const X0 = -2.3, X1 = 6.3, Y0 = -1.8, Y1 = 1.8, s = c.width / (X1 - X0);
+  const px = x => (x - X0) * s, py = y => (Y1 - y) * s;
+  g.clearRect(0, 0, c.width, c.height);
+  if (world) {
+    for (const b of world.boxes) {
+      g.fillStyle = css(b.kind === 'wall' ? '--wall' : b.kind === 'desk' ? '--desk' : '--chair');
+      g.fillRect(px(b.x0), py(b.y1), (b.x1 - b.x0) * s, (b.y1 - b.y0) * s);
+    }
+    g.strokeStyle = css('--line'); g.setLineDash([5, 5]); g.lineWidth = 1.5; g.beginPath();
+    world.patrol.forEach((p, i) => i ? g.lineTo(px(p[0]), py(p[1])) : g.moveTo(px(p[0]), py(p[1])));
+    g.closePath(); g.stroke(); g.setLineDash([]);
+  }
+  if (trail.length > 1) {
+    g.strokeStyle = css('--accent'); g.globalAlpha = .45; g.lineWidth = 2; g.beginPath();
+    trail.forEach((p, i) => i ? g.lineTo(px(p[0]), py(p[1])) : g.moveTo(px(p[0]), py(p[1])));
+    g.stroke(); g.globalAlpha = 1;
+  }
+  if (st && st.robot) {
+    const r = st.robot, geo = world ? world.robot : {front: .045, rear: .105, half_w: .089};
+    g.save(); g.translate(px(r.x), py(r.y)); g.rotate(-r.yaw);
+    g.fillStyle = css('--ink');
+    g.fillRect(-geo.rear * s, -geo.half_w * s, (geo.front + geo.rear) * s, 2 * geo.half_w * s);
+    g.fillStyle = '#F97316';
+    g.fillRect((geo.front - .05) * s, -geo.half_w * s, .05 * s, 2 * geo.half_w * s);
+    g.restore();
+  }
+}
+
+// ── 숫자와 판정 ──
+const pct = (a, p) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(p * b.length))] : NaN; };
+const grade = (v, good, fair, higher) => !isFinite(v) ? '' : (higher ? v >= good : v <= good) ? 'ok' : (higher ? v >= fair : v <= fair) ? 'warn' : 'bad';
+function setDot(id, g) { $(id).className = 'dot ' + g; }
+
+function render() {
+  const now = performance.now();
+  const win = recv.filter(x => now - x[0] <= 2000);
+  const fps = win.length / 2, bytes = win.reduce((s, x) => s + x[1], 0);
+  const med = pct(lat, .5), p95 = pct(lat, .95);
+  const rtf = st ? st.rtf : NaN;
+  const fresh = connected && win.length > 0;
+  $('b-conn').textContent = fresh ? '연결됨' : '끊김';
+  $('b-conn').className = 'badge ' + (fresh ? 'ok' : 'bad');
+  if (st && st.video) $('b-res').textContent = `${st.video.width}×${st.video.height}, 목표 ${st.video.fps} Hz`;
+  if (st) $('b-sim').textContent = `시뮬레이션 ${st.sim_time.toFixed(1)} s`;
+  $('overlay').textContent = fresh ? `${fps.toFixed(1)} fps · 지연 ${isFinite(med) ? med.toFixed(0) : '-'} ms` : '그림이 오지 않습니다';
+  $('v-fps').textContent = fresh ? fps.toFixed(1) + ' fps' : '-';
+  $('v-lat').textContent = isFinite(med) ? `${med.toFixed(0)} / ${p95.toFixed(0)} ms` : '-';
+  $('v-rtf').textContent = isFinite(rtf) ? rtf.toFixed(2) : '-';
+  $('v-size').textContent = win.length ? `${(bytes / win.length / 1024).toFixed(0)} KB · ${(bytes * 8 / 2 / 1e6).toFixed(2)} Mbit/s` : '-';
+  $('v-skip').textContent = got ? `${(100 * skipped / (got + skipped)).toFixed(1)} %` : '-';
+  if (st) {
+    $('v-render').textContent = st.render_ms.toFixed(1) + ' ms';
+    $('v-encode').textContent = st.encode_ms.toFixed(1) + ' ms';
+    $('v-loop').textContent = st.loop_hz.toFixed(1) + ' Hz';
+    $('v-pose').textContent = `${st.robot.x.toFixed(2)}, ${st.robot.y.toFixed(2)}, ${(st.robot.yaw * 180 / Math.PI).toFixed(0)}°`;
+  }
+  $('v-clock').textContent = `${offset.toFixed(0)} ms / ${rtt.toFixed(0)} ms`;
+  const gf = fresh ? grade(fps, 20, 10, true) : 'bad', gl = grade(p95, 200, 500, false), gr = grade(rtf, .95, .8, true);
+  setDot('d-fps', gf); setDot('d-lat', gl); setDot('d-rtf', gr);
+  const all = [gf, gl, gr], v = $('verdict');
+  if (all.includes('')) { v.className = 'verdict'; v.textContent = '측정 중'; }
+  else if (all.includes('bad')) { v.className = 'verdict bad'; v.textContent = '지금 조건에서는 실시간으로 보기에 부족합니다'; }
+  else if (all.includes('warn')) { v.className = 'verdict warn'; v.textContent = '볼 수는 있지만 느립니다'; }
+  else { v.className = 'verdict ok'; v.textContent = '실시간으로 보여 줄 수 있습니다'; }
+  drawMap();
+}
+
+// ── 조작 ──
+$('views').addEventListener('click', e => { const v = e.target.dataset.view; if (v) post('/api/view', {view: v}); });
+$('modes').addEventListener('click', e => { const m = e.target.dataset.mode; if (m) post('/api/mode', {mode: m}); });
+$('reset').addEventListener('click', () => { trail.length = 0; post('/api/reset'); });
+const held = {up: false, down: false, left: false, right: false};
+const KEYS = {KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right'};
+function hold(k, on) {
+  held[k] = on;
+  const b = document.querySelector(`#drive [data-k="${k}"]`);
+  if (b) b.classList.toggle('on', on);
+}
+addEventListener('keydown', e => { const k = KEYS[e.code]; if (k && st && st.mode === 'manual') { hold(k, true); e.preventDefault(); } });
+addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) hold(k, false); });
+addEventListener('blur', () => Object.keys(held).forEach(k => hold(k, false)));
+for (const b of document.querySelectorAll('#drive button')) {
+  b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); hold(b.dataset.k, true); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => hold(b.dataset.k, false));
+}
+let moving = false;
+setInterval(() => {                         // 누르고 있는 동안 0.1초마다 명령을 보낸다. 서버는 0.5초 끊기면 세운다
+  if (!st || st.mode !== 'manual' || !world) return;
+  const v = world.limits.v * ((held.up ? 1 : 0) - (held.down ? 1 : 0));
+  const w = 1.5 * ((held.left ? 1 : 0) - (held.right ? 1 : 0));
+  if (v || w || moving) post('/api/cmd', {v, w});
+  moving = !!(v || w);
+}, 100);
+
+(async () => {
+  await syncClock();
+  setTimeout(syncClock, 3000);              // 페이지를 읽느라 바쁠 때 잰 값은 부정확하다. 조용해진 뒤 한 번 더 잰다
+  setInterval(syncClock, 30000);
+  try { world = await (await fetch('/api/world')).json(); } catch (e) { /* 지도 없이 계속 */ }
+  if (world && world.views) {
+    const names = {overview: '전체', route: '경로', top: '위에서', follow: '따라가기'};
+    $('views').innerHTML = world.views.map(v => `<button data-view="${v}">${names[v] || v}</button>`).join('');
+  }
+  if (world && world.site) {
+    $('subtitle').textContent = `트윈 환경: ${world.site.title} (Isaac Sim)`;
+    document.title = `LabRunner 트윈: ${world.site.title}`;
+    $('legend').hidden = false;
+  }
+  stateStream();
+  frameLoop();
+  setInterval(render, 250);
+})();
+</script>
+</body>
+</html>

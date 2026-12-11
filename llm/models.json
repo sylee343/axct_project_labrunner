@@ -1,0 +1,291 @@
+{
+ "note": [
+  "언어 모델 서버(llm/serve.sh)가 켤 수 있는 모델 목록. 모두 서버의 ~/.cache/huggingface/hub 에 있다.",
+  "env 는 vLLM 이 깔린 conda 환경 (labrunner_llm: vLLM 0.34.0), gpus 는 필요한 GPU 수,",
+  "gpu_mem 은 GPU 메모리 가운데 쓸 비율이다 (공용 서버라 필요한 만큼만 잡는다. 31B 4비트는 대화 길이 16k 에 0.8 이 필요하다).",
+  "snapshot 을 적으면 그 폴더를 직접 읽는다 (26B 는 refs/main 이 가중치 없는 판을 가리켜서 필요하다).",
+  "think_off / think_on 은 생각 과정(추론 토큰)을 끄고 켜는 요청 값이다. 모델마다 이름이 다르다.",
+  "큰 Gemma 4 모델은 그림 한 장의 토큰 수(2496)가 기본 묶음 크기(2048)보다 커서 --max-num-batched-tokens 를 늘려야 켜진다.",
+  "vLLM 0.20.2 에서는 Gemma 4 가 생각 과정을",
+  "껐을 때 답의 모양(JSON)을 강제하지 못한다. 0.34.0 에서는 된다.",
+  "gemma4-31b-qat-fast 는 3차 실험(2026-12-07)에서 고른 설정이다: 같은 4비트 가중치를 Humming 커널(8비트 활성값)로 돌리고 suffix decoding 을 켠다.",
+  "답은 기본 설정과 같고 길 고치기가 2.3초 → 0.45초(답 모양과 넣는 글까지 줄이면 0.39초)다. 켠 뒤 python3 exp/warm_llm.py 로 한 번 데운다. GPU 메모리 비율은 0.9 가 필요하다.",
+  "env_vars 는 그 모델을 켤 때 줄 환경 변수다 (Humming 커널이 켤 때 컴파일에 쓰는 라이브러리의 자리 등). Humming 의 8비트 활성값은 RTX 6000 Ada 에서 재었다.",
+  "실험에서 견준 나머지 설정은 models_r3.json 에 있다 (serve.sh 가 함께 읽는다).",
+  "gemma4-31b-qat-fast 의 FP8 활성값은 Ada 계열 GPU 에서만 켜진다. RTX A6000 에서는 정수 활성값을 쓰는 gemma4-31b-qat-fast-int8 을 켠다 (길 고치기 0.57초, 268문제 중 처음 267, 고쳐 물은 뒤 268)."
+ ],
+ "default": "gemma4-31b-qat",
+ "port": 8000,
+ "models": {
+  "gemma4-e4b": {
+   "title": "Gemma 4 E4B (글·그림·소리, 15 GB)",
+   "repo": "google/gemma-4-E4B-it",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.45,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 1}"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   }
+  },
+  "gemma4-31b": {
+   "title": "Gemma 4 31B (글·그림, 59 GB, GPU 2개)",
+   "repo": "google/gemma-4-31B-it",
+   "env": "labrunner_llm",
+   "gpus": 2,
+   "gpu_mem": 0.85,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   }
+  },
+  "gemma4-31b-qat": {
+   "title": "Gemma 4 31B, 4비트 양자화 (글·그림, 23 GB)",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.8,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   }
+  },
+  "gemma4-31b-qat-fast": {
+   "title": "Gemma 4 31B 4비트, 빠른 응답 (Humming 커널 W4A8 + suffix decoding, 23 GB)",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "humming",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":32}"
+   ],
+   "env_vars": {
+    "VLLM_HUMMING_INPUT_QUANT_CONFIG": "{\"dtype\":\"float8e4m3\"}",
+    "LD_LIBRARY_PATH": "$HOME/miniconda3/envs/labrunner_llm/lib/python3.12/site-packages/nvidia/cu13/lib"
+   },
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   }
+  },
+  "gemma4-31b-qat-fast-int8": {
+   "title": "Gemma 4 31B 4비트, 빠른 응답, A6000 에서도 되는 것 (Humming 커널 W4A8 정수 활성값 + suffix decoding)",
+   "repo": "google/gemma-4-31B-it-qat-w4a16-ct",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.9,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192",
+    "--quantization",
+    "humming",
+    "--speculative-config",
+    "{\"method\":\"suffix\",\"num_speculative_tokens\":32}"
+   ],
+   "env_vars": {
+    "VLLM_HUMMING_INPUT_QUANT_CONFIG": "{\"dtype\":\"int8\"}",
+    "LD_LIBRARY_PATH": "$HOME/miniconda3/envs/labrunner_llm/lib/python3.12/site-packages/nvidia/cu13/lib"
+   },
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   }
+  },
+  "gemma4-26b": {
+   "title": "Gemma 4 26B-A4B (글·그림, 49 GB, GPU 2개)",
+   "repo": "google/gemma-4-26B-A4B-it",
+   "snapshot": "462a98a12e28e2cbcfccaf78fe41e3e50235e6ae",
+   "env": "labrunner_llm",
+   "gpus": 2,
+   "gpu_mem": 0.8,
+   "args": [
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "gemma4",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "gemma4",
+    "--limit-mm-per-prompt",
+    "{\"image\": 2, \"audio\": 0}",
+    "--max-num-batched-tokens",
+    "8192"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   }
+  },
+  "qwen3-32b-awq": {
+   "title": "Qwen3 32B AWQ (글만, 19 GB)",
+   "repo": "Qwen/Qwen3-32B-AWQ",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.6,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "qwen3",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "hermes"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   }
+  },
+  "qwen3-14b-awq": {
+   "title": "Qwen3 14B AWQ (글만, 9 GB)",
+   "repo": "Qwen/Qwen3-14B-AWQ",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.4,
+   "args": [
+    "--max-model-len",
+    "16384",
+    "--reasoning-parser",
+    "qwen3",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "hermes"
+   ],
+   "think_off": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "think_on": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   }
+  },
+  "gpt-oss-20b": {
+   "title": "gpt-oss 20B (글만, 늘 생각 과정을 거친다, 13 GB)",
+   "repo": "openai/gpt-oss-20b",
+   "env": "labrunner_llm",
+   "gpus": 1,
+   "gpu_mem": 0.5,
+   "args": [
+    "--max-model-len",
+    "16384"
+   ],
+   "think_off": {
+    "reasoning_effort": "low"
+   },
+   "think_on": {
+    "reasoning_effort": "medium"
+   }
+  }
+ }
+}

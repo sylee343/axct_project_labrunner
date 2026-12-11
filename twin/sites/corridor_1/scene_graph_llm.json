@@ -1,0 +1,267 @@
+{
+ "site": "10층 복도와 1015호, 1014호",
+ "floor": "10층",
+ "rooms": [
+  {
+   "id": "corridor",
+   "name": "복도",
+   "class": "corridor",
+   "explored": "1015호 문과 1014호 문 사이는 주행함, 나머지는 라이다로 봄",
+   "aliases": [
+    "복도",
+    "10층 복도"
+   ]
+  },
+  {
+   "id": "room_1015",
+   "name": "1015호",
+   "class": "lab",
+   "explored": "문 근처만 봄 (방 안은 주행하지 않음)",
+   "aliases": [
+    "1015호",
+    "1015",
+    "연구실 1015호"
+   ]
+  },
+  {
+   "id": "room_1014",
+   "name": "1014호",
+   "class": "lab",
+   "explored": "문 근처만 봄 (방 안은 주행하지 않음)",
+   "aliases": [
+    "1014호",
+    "1014",
+    "연구실 1014호"
+   ]
+  },
+  {
+   "id": "side_room",
+   "name": "옆 공간",
+   "class": "unknown",
+   "explored": "열린 문 너머로 조금 봄 (들어가 보지 않음)",
+   "aliases": [
+    "옆 공간",
+    "복도 끝 옆 공간"
+   ]
+  },
+  {
+   "id": "room_w1",
+   "name": "서쪽 이웃 방 1",
+   "class": "unknown",
+   "explored": "들어가 보지 않음. 문만 봄"
+  },
+  {
+   "id": "room_w2",
+   "name": "서쪽 이웃 방 2",
+   "class": "unknown",
+   "explored": "들어가 보지 않음. 문만 봄"
+  },
+  {
+   "id": "room_e1",
+   "name": "동쪽 이웃 방",
+   "class": "unknown",
+   "explored": "들어가 보지 않음. 문만 봄"
+  }
+ ],
+ "doors": [
+  {
+   "id": "door_1015",
+   "name": "1015호 문",
+   "between": [
+    "room_1015",
+    "corridor"
+   ],
+   "state": "open",
+   "passable": true
+  },
+  {
+   "id": "door_1014",
+   "name": "1014호 문",
+   "between": [
+    "corridor",
+    "room_1014"
+   ],
+   "state": "open",
+   "passable": true
+  },
+  {
+   "id": "door_side",
+   "name": "옆 공간 문",
+   "between": [
+    "corridor",
+    "side_room"
+   ],
+   "state": "open",
+   "passable": true
+  },
+  {
+   "id": "door_w1",
+   "name": "서쪽 이웃 방 1 문",
+   "between": [
+    "corridor",
+    "room_w1"
+   ],
+   "state": "closed",
+   "passable": false
+  },
+  {
+   "id": "door_w2",
+   "name": "서쪽 이웃 방 2 문",
+   "between": [
+    "corridor",
+    "room_w2"
+   ],
+   "state": "closed",
+   "passable": false
+  },
+  {
+   "id": "door_e1",
+   "name": "동쪽 이웃 방 문",
+   "between": [
+    "corridor",
+    "room_e1"
+   ],
+   "state": "ajar",
+   "passable": false
+  }
+ ],
+ "places": [
+  {
+   "id": "P1",
+   "name": "1015호 문 안",
+   "room": "room_1015",
+   "role": "home",
+   "handoff": true
+  },
+  {
+   "id": "P2",
+   "name": "1014호 문 안",
+   "room": "room_1014",
+   "role": "delivery",
+   "handoff": true
+  },
+  {
+   "id": "C_1015",
+   "name": "복도, 1015호 문 앞",
+   "room": "corridor",
+   "role": "waypoint"
+  },
+  {
+   "id": "C_1014",
+   "name": "복도, 1014호 문 앞",
+   "room": "corridor",
+   "role": "waypoint"
+  },
+  {
+   "id": "C_side",
+   "name": "복도, 옆 공간 문 앞",
+   "room": "corridor",
+   "role": "waypoint"
+  },
+  {
+   "id": "C_north",
+   "name": "복도 북쪽 끝",
+   "room": "corridor",
+   "role": "waypoint"
+  },
+  {
+   "id": "S1",
+   "name": "옆 공간 안",
+   "room": "side_room",
+   "role": "waypoint"
+  }
+ ],
+ "paths": [
+  {
+   "from": "P1",
+   "to": "C_1015",
+   "via_door": "door_1015",
+   "m": 2.47,
+   "verified": "driven",
+   "open": true
+  },
+  {
+   "from": "P2",
+   "to": "C_1014",
+   "via_door": "door_1014",
+   "m": 2.39,
+   "verified": "driven",
+   "open": true
+  },
+  {
+   "from": "S1",
+   "to": "C_side",
+   "via_door": "door_side",
+   "m": 2.29,
+   "verified": "observed",
+   "open": true
+  },
+  {
+   "from": "C_side",
+   "to": "C_1015",
+   "via_door": null,
+   "m": 2.45,
+   "verified": "observed",
+   "open": true
+  },
+  {
+   "from": "C_1015",
+   "to": "C_1014",
+   "via_door": null,
+   "m": 10.17,
+   "verified": "driven",
+   "open": true
+  },
+  {
+   "from": "C_1014",
+   "to": "C_north",
+   "via_door": null,
+   "m": 3.47,
+   "verified": "observed",
+   "open": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "bin",
+   "name": "둥근 물체",
+   "class": "round_object",
+   "room": "corridor"
+  },
+  {
+   "class": "unknown_furniture",
+   "room": "room_1015",
+   "count": 3,
+   "name": "가구로 보이는 것 (종류 모름)"
+  },
+  {
+   "class": "unknown_furniture",
+   "room": "room_1014",
+   "count": 5,
+   "name": "가구로 보이는 것 (종류 모름)"
+  }
+ ],
+ "robot": {
+  "id": "robot",
+  "at": "P1",
+  "carrying": null,
+  "skills": [
+   "goto",
+   "wait_load",
+   "wait_unload",
+   "say",
+   "wait"
+  ],
+  "cannot": [
+   "문을 열거나 닫기",
+   "물건을 집거나 내려놓기 (팔이 없다. 사람이 싣고 내린다)",
+   "계단이나 턱 넘기"
+  ],
+  "max_speed_mps": 0.22
+ },
+ "notes": [
+  "paths 는 양쪽으로 갈 수 있다",
+  "verified 가 driven 이면 실제 로봇이 지나간 길, observed 면 라이다로 보기만 한 길이다",
+  "handoff 가 있는 지점에서만 사람이 물건을 싣거나 내릴 수 있다"
+ ]
+}

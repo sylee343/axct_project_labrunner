@@ -1,0 +1,1839 @@
+{
+ "name": "corridor_1",
+ "title": "10층 복도와 1015호, 1014호",
+ "built": "2026-11-30 18:02:02",
+ "frame": {
+  "id": "map",
+  "unit": "m",
+  "up": "z",
+  "source_map": "maps/corridor_1",
+  "site_yaw_deg": 0.3,
+  "note": "좌표는 로봇의 지도 좌표다. USD 환경(site.usda)의 세계 좌표와 같다"
+ },
+ "layers": [
+  "building",
+  "floor",
+  "room",
+  "door",
+  "place",
+  "object",
+  "agent"
+ ],
+ "counts": {
+  "building": 1,
+  "floor": 1,
+  "room": 7,
+  "door": 6,
+  "place": 7,
+  "object": 14,
+  "agent": 1
+ },
+ "nodes": [
+  {
+   "id": "building",
+   "type": "building",
+   "name": "건물",
+   "semantics": {
+    "class": "building"
+   },
+   "uncertainty": {
+    "note": "건물 이름은 적지 않았다"
+   },
+   "prim": "/Site"
+  },
+  {
+   "id": "floor_10",
+   "type": "floor",
+   "name": "10층",
+   "semantics": {
+    "class": "floor"
+   },
+   "geometry": {
+    "z": 0.0,
+    "height_m": 2.6
+   },
+   "uncertainty": {
+    "note": "방 번호(1014, 1015)에서 미루어 적었다"
+   },
+   "prim": "/Site/Structure"
+  },
+  {
+   "id": "corridor",
+   "type": "room",
+   "name": "복도",
+   "semantics": {
+    "class": "corridor",
+    "aliases": [
+     "복도",
+     "10층 복도"
+    ]
+   },
+   "geometry": {
+    "center": [
+     2.457,
+     5.625,
+     1.3
+    ],
+    "size_m": [
+     2.818,
+     18.176,
+     2.6
+    ],
+    "area_m2": 51.7,
+    "footprint": [
+     [
+      [
+       1.095,
+       -3.47
+      ],
+      [
+       3.913,
+       -3.456
+      ],
+      [
+       3.818,
+       14.72
+      ],
+      [
+       1.0,
+       14.705
+      ]
+     ],
+     [
+      [
+       0.987,
+       -2.815
+      ],
+      [
+       1.092,
+       -2.814
+      ],
+      [
+       1.082,
+       -0.864
+      ],
+      [
+       0.977,
+       -0.865
+      ]
+     ],
+     [
+      [
+       0.898,
+       4.61
+      ],
+      [
+       1.053,
+       4.611
+      ],
+      [
+       1.048,
+       5.525
+      ],
+      [
+       0.893,
+       5.524
+      ]
+     ],
+     [
+      [
+       0.862,
+       9.021
+      ],
+      [
+       1.03,
+       9.022
+      ],
+      [
+       1.025,
+       9.945
+      ],
+      [
+       0.857,
+       9.944
+      ]
+     ]
+    ]
+   },
+   "state": {
+    "explored": "1015호 문과 1014호 문 사이는 주행함, 나머지는 라이다로 봄",
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [
+    "enter"
+   ],
+   "uncertainty": {
+    "level": "assumed_in_part",
+    "assumed": {
+     "N": "복도는 더 이어진다. 1014호 문에서 4 m 지난 곳에서 모델을 끊었다"
+    },
+    "note": "폭 2.82 m (사용자가 줄자로 잰 값 약 2.8 m). 남쪽 끝 벽 t = -3.476. 둘째 사각형은 남쪽 서벽이 10 cm 물러나 있는 곳, 셋째와 넷째는 이웃 방 문이 있는 들어간 곳"
+   },
+   "prim": "/Site/SceneGraph/corridor"
+  },
+  {
+   "id": "room_1015",
+   "type": "room",
+   "name": "1015호",
+   "semantics": {
+    "class": "lab",
+    "aliases": [
+     "1015호",
+     "1015",
+     "연구실 1015호"
+    ]
+   },
+   "geometry": {
+    "center": [
+     -2.123,
+     1.751,
+     1.3
+    ],
+    "size_m": [
+     6.0,
+     4.725,
+     2.6
+    ],
+    "area_m2": 28.3,
+    "footprint": [
+     [
+      [
+       -5.111,
+       -0.627
+      ],
+      [
+       0.889,
+       -0.595
+      ],
+      [
+       0.864,
+       4.13
+      ],
+      [
+       -5.136,
+       4.098
+      ]
+     ]
+    ]
+   },
+   "state": {
+    "explored": "문 근처만 봄 (방 안은 주행하지 않음)",
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [
+    "enter"
+   ],
+   "uncertainty": {
+    "level": "assumed_in_part",
+    "assumed": {
+     "W": "방 깊이 6.0 m 로 가정 (지도에는 4.5 m 까지만 보였다)",
+     "S": "열린 문짝에 가려 보이지 않았다. 문짝 바로 뒤로 가정 (오차 0.1 m 쯤)"
+    },
+    "note": "복도 쪽 벽 안면 s = 0.886, 북쪽 벽 안면 t = 4.125 는 잰 값 (북쪽 벽은 2.1 m 구간만 보였다)"
+   },
+   "prim": "/Site/SceneGraph/room_1015"
+  },
+  {
+   "id": "room_1014",
+   "type": "room",
+   "name": "1014호",
+   "semantics": {
+    "class": "lab",
+    "aliases": [
+     "1014호",
+     "1014",
+     "연구실 1014호"
+    ]
+   },
+   "geometry": {
+    "center": [
+     7.029,
+     9.541,
+     1.3
+    ],
+    "size_m": [
+     6.0,
+     3.148,
+     2.6
+    ],
+    "area_m2": 18.9,
+    "footprint": [
+     [
+      [
+       4.037,
+       7.951
+      ],
+      [
+       10.037,
+       7.983
+      ],
+      [
+       10.021,
+       11.131
+      ],
+      [
+       4.021,
+       11.099
+      ]
+     ]
+    ]
+   },
+   "state": {
+    "explored": "문 근처만 봄 (방 안은 주행하지 않음)",
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [
+    "enter"
+   ],
+   "uncertainty": {
+    "level": "assumed_in_part",
+    "assumed": {
+     "E": "방 깊이 6.0 m 로 가정 (지도에는 5.1 m 까지만 보였다)",
+     "S": "멀리 보인 벽 조각 두 개(t = 7.93)를 남쪽 벽으로 보았다. 가구일 수도 있다"
+    },
+    "note": "복도 쪽 벽 안면 s = 4.079, 북쪽 벽 안면 t = 11.078 은 잰 값"
+   },
+   "prim": "/Site/SceneGraph/room_1014"
+  },
+  {
+   "id": "side_room",
+   "type": "room",
+   "name": "옆 공간",
+   "semantics": {
+    "class": "unknown",
+    "aliases": [
+     "옆 공간",
+     "복도 끝 옆 공간"
+    ]
+   },
+   "geometry": {
+    "center": [
+     0.216,
+     -3.052,
+     1.3
+    ],
+    "size_m": [
+     1.2,
+     2.199,
+     2.6
+    ],
+    "area_m2": 2.6,
+    "footprint": [
+     [
+      [
+       -0.378,
+       -4.155
+      ],
+      [
+       0.822,
+       -4.149
+      ],
+      [
+       0.81,
+       -1.95
+      ],
+      [
+       -0.39,
+       -1.956
+      ]
+     ]
+    ]
+   },
+   "state": {
+    "explored": "열린 문 너머로 조금 봄 (들어가 보지 않음)",
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [
+    "enter"
+   ],
+   "uncertainty": {
+    "level": "assumed_in_part",
+    "assumed": {
+     "W": "가정",
+     "N": "가정",
+     "E": "가정"
+    },
+    "note": "복도 남쪽 끝 서쪽 벽의 열린 문 너머로 보인 곳. 남쪽 벽(t = -4.153)만 조금 보였다"
+   },
+   "prim": "/Site/SceneGraph/side_room"
+  },
+  {
+   "id": "door_1015",
+   "type": "door",
+   "name": "1015호 문",
+   "semantics": {
+    "class": "door",
+    "connects": [
+     "room_1015",
+     "corridor"
+    ],
+    "swing": "방 안쪽으로 열린다"
+   },
+   "geometry": {
+    "center": [
+     0.981,
+     0.064,
+     1.05
+    ],
+    "size_m": [
+     0.946,
+     2.1
+    ],
+    "normal_yaw_deg": 0.3
+   },
+   "state": {
+    "door": "open",
+    "open_deg": 96,
+    "clear_width_m": 0.946,
+    "passable": true,
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [
+    "traverse"
+   ],
+   "uncertainty": {
+    "level": "measured",
+    "note": "문틀 사이 0.95 m. 방 안쪽으로 열려 남쪽 벽에 거의 붙어 있었다 (96도)"
+   },
+   "prim": "/Site/SceneGraph/door_1015",
+   "prim_geometry": "/Site/Structure/Doors/leaf_D1"
+  },
+  {
+   "id": "door_1014",
+   "type": "door",
+   "name": "1014호 문",
+   "semantics": {
+    "class": "door",
+    "connects": [
+     "corridor",
+     "room_1014"
+    ],
+    "swing": "복도 쪽으로 열린다 (문짝이 복도로 0.95 m 나온다)"
+   },
+   "geometry": {
+    "center": [
+     3.933,
+     10.249,
+     1.05
+    ],
+    "size_m": [
+     0.924,
+     2.1
+    ],
+    "normal_yaw_deg": 0.3
+   },
+   "state": {
+    "door": "open",
+    "open_deg": 84,
+    "clear_width_m": 0.924,
+    "passable": true,
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [
+    "traverse"
+   ],
+   "uncertainty": {
+    "level": "measured",
+    "note": "문틀 사이 0.89 m. 복도 쪽으로 84도 열려 문짝이 복도로 0.95 m 나와 있었다"
+   },
+   "prim": "/Site/SceneGraph/door_1014",
+   "prim_geometry": "/Site/Structure/Doors/leaf_D2"
+  },
+  {
+   "id": "door_side",
+   "type": "door",
+   "name": "옆 공간 문",
+   "semantics": {
+    "class": "door",
+    "connects": [
+     "corridor",
+     "side_room"
+    ],
+    "swing": "문짝은 보이지 않았다"
+   },
+   "geometry": {
+    "center": [
+     0.965,
+     -2.382,
+     1.05
+    ],
+    "size_m": [
+     0.866,
+     2.1
+    ],
+    "normal_yaw_deg": 0.3
+   },
+   "state": {
+    "door": "open",
+    "open_deg": null,
+    "clear_width_m": 0.866,
+    "passable": true,
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [
+    "traverse"
+   ],
+   "uncertainty": {
+    "level": "measured",
+    "note": "복도 남쪽 끝 서쪽의 열려 있던 문 (폭 0.87 m). 문짝은 보이지 않았다"
+   },
+   "prim": "/Site/SceneGraph/door_side",
+   "prim_geometry": null
+  },
+  {
+   "id": "room_w1",
+   "type": "room",
+   "name": "서쪽 이웃 방 1",
+   "semantics": {
+    "class": "unknown",
+    "aliases": []
+   },
+   "state": {
+    "explored": "들어가 보지 않음. 문만 봄",
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "unknown",
+    "note": "문 너머는 지도에 없다"
+   },
+   "prim": "/Site/SceneGraph/room_w1"
+  },
+  {
+   "id": "door_w1",
+   "type": "door",
+   "name": "서쪽 이웃 방 1 문",
+   "semantics": {
+    "class": "door",
+    "connects": [
+     "corridor",
+     "room_w1"
+    ],
+    "swing": ""
+   },
+   "geometry": {
+    "center": [
+     0.905,
+     5.065,
+     1.05
+    ],
+    "size_m": [
+     0.86,
+     2.1
+    ],
+    "normal_yaw_deg": 0.3
+   },
+   "state": {
+    "door": "closed",
+    "open_deg": 0,
+    "clear_width_m": 0.0,
+    "passable": false,
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "measured",
+    "note": "서쪽 이웃 방의 닫힌 문 (들어간 곳의 폭 0.91 m)"
+   },
+   "prim": "/Site/SceneGraph/door_w1",
+   "prim_geometry": "/Site/Structure/Doors/door_w1"
+  },
+  {
+   "id": "room_w2",
+   "type": "room",
+   "name": "서쪽 이웃 방 2",
+   "semantics": {
+    "class": "unknown",
+    "aliases": []
+   },
+   "state": {
+    "explored": "들어가 보지 않음. 문만 봄",
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "unknown",
+    "note": "문 너머는 지도에 없다"
+   },
+   "prim": "/Site/SceneGraph/room_w2"
+  },
+  {
+   "id": "door_w2",
+   "type": "door",
+   "name": "서쪽 이웃 방 2 문",
+   "semantics": {
+    "class": "door",
+    "connects": [
+     "corridor",
+     "room_w2"
+    ],
+    "swing": ""
+   },
+   "geometry": {
+    "center": [
+     0.869,
+     9.482,
+     1.05
+    ],
+    "size_m": [
+     0.875,
+     2.1
+    ],
+    "normal_yaw_deg": 0.3
+   },
+   "state": {
+    "door": "closed",
+    "open_deg": 0,
+    "clear_width_m": 0.0,
+    "passable": false,
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "measured",
+    "note": "서쪽 다음 방의 닫힌 문 (들어간 곳의 폭 0.92 m)"
+   },
+   "prim": "/Site/SceneGraph/door_w2",
+   "prim_geometry": "/Site/Structure/Doors/door_w2"
+  },
+  {
+   "id": "room_e1",
+   "type": "room",
+   "name": "동쪽 이웃 방",
+   "semantics": {
+    "class": "unknown",
+    "aliases": []
+   },
+   "state": {
+    "explored": "들어가 보지 않음. 문만 봄",
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "unknown",
+    "note": "문 너머는 지도에 없다"
+   },
+   "prim": "/Site/SceneGraph/room_e1"
+  },
+  {
+   "id": "door_e1",
+   "type": "door",
+   "name": "동쪽 이웃 방 문",
+   "semantics": {
+    "class": "door",
+    "connects": [
+     "corridor",
+     "room_e1"
+    ],
+    "swing": ""
+   },
+   "geometry": {
+    "center": [
+     3.861,
+     6.52,
+     1.05
+    ],
+    "size_m": [
+     0.9,
+     2.1
+    ],
+    "normal_yaw_deg": 0.3
+   },
+   "state": {
+    "door": "ajar",
+    "open_deg": 18,
+    "clear_width_m": 0.0,
+    "passable": false,
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "estimated",
+    "note": "동쪽 이웃 방의 문짝으로 보이는 판. 벽에서 18도 벌어져 있었다"
+   },
+   "prim": "/Site/SceneGraph/door_e1",
+   "prim_geometry": "/Site/Structure/Doors/leaf_e"
+  },
+  {
+   "id": "P1",
+   "type": "place",
+   "name": "1015호 문 안",
+   "semantics": {
+    "class": "place",
+    "role": "home",
+    "room": "room_1015"
+   },
+   "geometry": {
+    "pose": [
+     0.018,
+     0.081,
+     0.0
+    ],
+    "yaw_deg": 0.006
+   },
+   "state": {},
+   "affordances": [
+    "goto",
+    "wait",
+    "load",
+    "unload"
+   ],
+   "uncertainty": {
+    "level": "taught",
+    "note": "출발하고 돌아오는 자리. 문 안쪽 0.9 m. 사람이 물건을 싣는다"
+   },
+   "prim": "/Site/SceneGraph/P1",
+   "prim_geometry": "/Site/Places/P1"
+  },
+  {
+   "id": "P2",
+   "type": "place",
+   "name": "1014호 문 안",
+   "semantics": {
+    "class": "place",
+    "role": "delivery",
+    "room": "room_1014"
+   },
+   "geometry": {
+    "pose": [
+     4.817,
+     10.127,
+     0.0
+    ],
+    "yaw_deg": 2.515
+   },
+   "state": {},
+   "affordances": [
+    "goto",
+    "wait",
+    "load",
+    "unload"
+   ],
+   "uncertainty": {
+    "level": "taught",
+    "note": "물건을 전하는 자리. 문 안쪽 0.9 m. 사람이 물건을 내린다"
+   },
+   "prim": "/Site/SceneGraph/P2",
+   "prim_geometry": "/Site/Places/P2"
+  },
+  {
+   "id": "C_1015",
+   "type": "place",
+   "name": "복도, 1015호 문 앞",
+   "semantics": {
+    "class": "place",
+    "role": "waypoint",
+    "room": "corridor"
+   },
+   "geometry": {
+    "pose": [
+     2.486,
+     0.072,
+     0.0
+    ],
+    "yaw_deg": null
+   },
+   "state": {},
+   "affordances": [
+    "goto",
+    "wait"
+   ],
+   "uncertainty": {
+    "level": "derived",
+    "note": "문 가운데에서 복도 가운데 줄로 내린 자리"
+   },
+   "prim": "/Site/SceneGraph/C_1015",
+   "prim_geometry": null
+  },
+  {
+   "id": "C_1014",
+   "type": "place",
+   "name": "복도, 1014호 문 앞",
+   "semantics": {
+    "class": "place",
+    "role": "waypoint",
+    "room": "corridor"
+   },
+   "geometry": {
+    "pose": [
+     2.432,
+     10.241,
+     0.0
+    ],
+    "yaw_deg": null
+   },
+   "state": {},
+   "affordances": [
+    "goto",
+    "wait"
+   ],
+   "uncertainty": {
+    "level": "derived",
+    "note": "문 가운데에서 복도 가운데 줄로 내린 자리"
+   },
+   "prim": "/Site/SceneGraph/C_1014",
+   "prim_geometry": null
+  },
+  {
+   "id": "C_side",
+   "type": "place",
+   "name": "복도, 옆 공간 문 앞",
+   "semantics": {
+    "class": "place",
+    "role": "waypoint",
+    "room": "corridor"
+   },
+   "geometry": {
+    "pose": [
+     2.498,
+     -2.374,
+     0.0
+    ],
+    "yaw_deg": null
+   },
+   "state": {},
+   "affordances": [
+    "goto",
+    "wait"
+   ],
+   "uncertainty": {
+    "level": "derived",
+    "note": "문 가운데에서 복도 가운데 줄로 내린 자리"
+   },
+   "prim": "/Site/SceneGraph/C_side",
+   "prim_geometry": null
+  },
+  {
+   "id": "C_north",
+   "type": "place",
+   "name": "복도 북쪽 끝",
+   "semantics": {
+    "class": "place",
+    "role": "waypoint",
+    "room": "corridor"
+   },
+   "geometry": {
+    "pose": [
+     2.414,
+     13.713,
+     0.0
+    ],
+    "yaw_deg": null
+   },
+   "state": {},
+   "affordances": [
+    "goto",
+    "wait"
+   ],
+   "uncertainty": {
+    "level": "derived",
+    "note": "모델의 경계. 실제 복도는 더 이어진다"
+   },
+   "prim": "/Site/SceneGraph/C_north",
+   "prim_geometry": null
+  },
+  {
+   "id": "S1",
+   "type": "place",
+   "name": "옆 공간 안",
+   "semantics": {
+    "class": "place",
+    "role": "waypoint",
+    "room": "side_room"
+   },
+   "geometry": {
+    "pose": [
+     0.213,
+     -2.499,
+     0.0
+    ],
+    "yaw_deg": null
+   },
+   "state": {},
+   "affordances": [
+    "goto",
+    "wait"
+   ],
+   "uncertainty": {
+    "level": "derived",
+    "note": "들어가 본 적 없는 곳. 벽 세 면이 가정이다"
+   },
+   "prim": "/Site/SceneGraph/S1",
+   "prim_geometry": null
+  },
+  {
+   "id": "bin",
+   "type": "object",
+   "name": "둥근 물체",
+   "semantics": {
+    "class": "round_object",
+    "movable": false,
+    "room": "corridor"
+   },
+   "geometry": {
+    "center": [
+     3.644,
+     2.409,
+     0.3
+    ],
+    "size_m": [
+     0.41,
+     0.41,
+     0.6
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "measured",
+    "note": "동쪽 벽 앞의 둥근 물체 (지름 41 cm). 높이는 가정"
+   },
+   "prim": "/Site/SceneGraph/bin",
+   "prim_geometry": "/Site/Structure/Objects/bin"
+  },
+  {
+   "id": "pillar_w",
+   "type": "object",
+   "name": "벽에서 나온 덩어리",
+   "semantics": {
+    "class": "wall_protrusion",
+    "movable": false,
+    "room": "corridor"
+   },
+   "geometry": {
+    "center": [
+     1.18,
+     -0.744,
+     1.3
+    ],
+    "size_m": [
+     0.198,
+     0.24,
+     2.6
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "measured",
+    "note": "1015호 문 남쪽에서 복도로 20 cm 나온 벽"
+   },
+   "prim": "/Site/SceneGraph/pillar_w"
+  },
+  {
+   "id": "wall_sw",
+   "type": "object",
+   "name": "벽에서 나온 덩어리",
+   "semantics": {
+    "class": "wall_protrusion",
+    "movable": false,
+    "room": "corridor"
+   },
+   "geometry": {
+    "center": [
+     1.107,
+     -3.142,
+     1.3
+    ],
+    "size_m": [
+     0.028,
+     0.656,
+     2.6
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "measured",
+    "note": "남쪽 끝 서벽은 3 cm 나와 있다"
+   },
+   "prim": "/Site/SceneGraph/wall_sw"
+  },
+  {
+   "id": "block_e",
+   "type": "object",
+   "name": "벽에서 나온 덩어리",
+   "semantics": {
+    "class": "wall_protrusion",
+    "movable": false,
+    "room": "corridor"
+   },
+   "geometry": {
+    "center": [
+     3.689,
+     -0.553,
+     1.3
+    ],
+    "size_m": [
+     0.417,
+     0.696,
+     2.6
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "measured",
+    "note": "1015호 문 맞은편 벽에서 42 cm 나온 덩어리 (기둥이나 함)"
+   },
+   "prim": "/Site/SceneGraph/block_e"
+  },
+  {
+   "id": "block_e2",
+   "type": "object",
+   "name": "벽에서 나온 덩어리",
+   "semantics": {
+    "class": "wall_protrusion",
+    "movable": false,
+    "room": "corridor"
+   },
+   "geometry": {
+    "center": [
+     3.68,
+     7.284,
+     1.3
+    ],
+    "size_m": [
+     0.353,
+     0.53,
+     2.6
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "measured",
+    "note": "동쪽 이웃 방 문 옆에서 35 cm 나온 덩어리"
+   },
+   "prim": "/Site/SceneGraph/block_e2"
+  },
+  {
+   "id": "bump_w",
+   "type": "object",
+   "name": "벽에서 나온 덩어리",
+   "semantics": {
+    "class": "wall_protrusion",
+    "movable": false,
+    "room": "corridor"
+   },
+   "geometry": {
+    "center": [
+     1.136,
+     6.518,
+     1.3
+    ],
+    "size_m": [
+     0.186,
+     1.363,
+     2.6
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "measured",
+    "note": "서쪽 벽에서 19 cm 나온 긴 덩어리 (1.36 m)"
+   },
+   "prim": "/Site/SceneGraph/bump_w"
+  },
+  {
+   "id": "furniture_1",
+   "type": "object",
+   "name": "가구로 보이는 것 1",
+   "semantics": {
+    "class": "unknown_furniture",
+    "movable": null,
+    "room": "room_1015"
+   },
+   "geometry": {
+    "center": [
+     -0.501,
+     0.37,
+     0.25
+    ],
+    "size_m": [
+     0.75,
+     1.75,
+     0.5
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "estimated",
+    "note": "라이다가 바닥에서 18 cm 높이로 본 윤곽. 종류와 높이는 모른다"
+   },
+   "prim": "/Site/SceneGraph/furniture_1",
+   "prim_geometry": [
+    "/Site/Scanned/s_0001",
+    "/Site/Scanned/s_0002",
+    "/Site/Scanned/s_0003",
+    "/Site/Scanned/s_0004",
+    "/Site/Scanned/s_0005",
+    "/Site/Scanned/s_0006",
+    "/Site/Scanned/s_0007",
+    "/Site/Scanned/s_0008",
+    "/Site/Scanned/s_0009",
+    "/Site/Scanned/s_0010",
+    "/Site/Scanned/s_0011",
+    "/Site/Scanned/s_0012",
+    "/Site/Scanned/s_0013",
+    "/Site/Scanned/s_0014",
+    "/Site/Scanned/s_0015",
+    "/Site/Scanned/s_0016",
+    "/Site/Scanned/s_0017",
+    "/Site/Scanned/s_0018",
+    "/Site/Scanned/s_0019",
+    "/Site/Scanned/s_0020",
+    "/Site/Scanned/s_0021",
+    "/Site/Scanned/s_0022",
+    "/Site/Scanned/s_0023",
+    "/Site/Scanned/s_0024",
+    "/Site/Scanned/s_0025",
+    "/Site/Scanned/s_0026",
+    "/Site/Scanned/s_0027",
+    "/Site/Scanned/s_0028",
+    "/Site/Scanned/s_0029"
+   ]
+  },
+  {
+   "id": "furniture_2",
+   "type": "object",
+   "name": "가구로 보이는 것 2",
+   "semantics": {
+    "class": "unknown_furniture",
+    "movable": null,
+    "room": "room_1015"
+   },
+   "geometry": {
+    "center": [
+     0.524,
+     2.495,
+     0.25
+    ],
+    "size_m": [
+     0.5,
+     0.6,
+     0.5
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "estimated",
+    "note": "라이다가 바닥에서 18 cm 높이로 본 윤곽. 종류와 높이는 모른다"
+   },
+   "prim": "/Site/SceneGraph/furniture_2",
+   "prim_geometry": [
+    "/Site/Scanned/s_0032",
+    "/Site/Scanned/s_0033",
+    "/Site/Scanned/s_0034",
+    "/Site/Scanned/s_0035",
+    "/Site/Scanned/s_0036",
+    "/Site/Scanned/s_0037",
+    "/Site/Scanned/s_0038"
+   ]
+  },
+  {
+   "id": "furniture_3",
+   "type": "object",
+   "name": "가구로 보이는 것 3",
+   "semantics": {
+    "class": "unknown_furniture",
+    "movable": null,
+    "room": "room_1015"
+   },
+   "geometry": {
+    "center": [
+     -1.726,
+     3.77,
+     0.25
+    ],
+    "size_m": [
+     0.2,
+     0.25,
+     0.5
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "estimated",
+    "note": "라이다가 바닥에서 18 cm 높이로 본 윤곽. 종류와 높이는 모른다"
+   },
+   "prim": "/Site/SceneGraph/furniture_3",
+   "prim_geometry": [
+    "/Site/Scanned/s_0044",
+    "/Site/Scanned/s_0045",
+    "/Site/Scanned/s_0046",
+    "/Site/Scanned/s_0047",
+    "/Site/Scanned/s_0048"
+   ]
+  },
+  {
+   "id": "furniture_4",
+   "type": "object",
+   "name": "가구로 보이는 것 4",
+   "semantics": {
+    "class": "unknown_furniture",
+    "movable": null,
+    "room": "room_1014"
+   },
+   "geometry": {
+    "center": [
+     7.499,
+     8.245,
+     0.25
+    ],
+    "size_m": [
+     0.15,
+     0.4,
+     0.5
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "estimated",
+    "note": "라이다가 바닥에서 18 cm 높이로 본 윤곽. 종류와 높이는 모른다"
+   },
+   "prim": "/Site/SceneGraph/furniture_4",
+   "prim_geometry": [
+    "/Site/Scanned/s_0049",
+    "/Site/Scanned/s_0050",
+    "/Site/Scanned/s_0051",
+    "/Site/Scanned/s_0052",
+    "/Site/Scanned/s_0053"
+   ]
+  },
+  {
+   "id": "furniture_5",
+   "type": "object",
+   "name": "가구로 보이는 것 5",
+   "semantics": {
+    "class": "unknown_furniture",
+    "movable": null,
+    "room": "room_1014"
+   },
+   "geometry": {
+    "center": [
+     6.274,
+     8.17,
+     0.25
+    ],
+    "size_m": [
+     0.4,
+     0.15,
+     0.5
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "estimated",
+    "note": "라이다가 바닥에서 18 cm 높이로 본 윤곽. 종류와 높이는 모른다"
+   },
+   "prim": "/Site/SceneGraph/furniture_5",
+   "prim_geometry": [
+    "/Site/Scanned/s_0054",
+    "/Site/Scanned/s_0055"
+   ]
+  },
+  {
+   "id": "furniture_6",
+   "type": "object",
+   "name": "가구로 보이는 것 6",
+   "semantics": {
+    "class": "unknown_furniture",
+    "movable": null,
+    "room": "room_1014"
+   },
+   "geometry": {
+    "center": [
+     4.574,
+     9.42,
+     0.25
+    ],
+    "size_m": [
+     0.9,
+     0.45,
+     0.5
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "estimated",
+    "note": "라이다가 바닥에서 18 cm 높이로 본 윤곽. 종류와 높이는 모른다"
+   },
+   "prim": "/Site/SceneGraph/furniture_6",
+   "prim_geometry": [
+    "/Site/Scanned/s_0056",
+    "/Site/Scanned/s_0057",
+    "/Site/Scanned/s_0059",
+    "/Site/Scanned/s_0060",
+    "/Site/Scanned/s_0061",
+    "/Site/Scanned/s_0062",
+    "/Site/Scanned/s_0063"
+   ]
+  },
+  {
+   "id": "furniture_7",
+   "type": "object",
+   "name": "가구로 보이는 것 7",
+   "semantics": {
+    "class": "unknown_furniture",
+    "movable": null,
+    "room": "room_1014"
+   },
+   "geometry": {
+    "center": [
+     6.074,
+     9.595,
+     0.25
+    ],
+    "size_m": [
+     0.1,
+     0.4,
+     0.5
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "estimated",
+    "note": "라이다가 바닥에서 18 cm 높이로 본 윤곽. 종류와 높이는 모른다"
+   },
+   "prim": "/Site/SceneGraph/furniture_7",
+   "prim_geometry": [
+    "/Site/Scanned/s_0058"
+   ]
+  },
+  {
+   "id": "furniture_8",
+   "type": "object",
+   "name": "가구로 보이는 것 8",
+   "semantics": {
+    "class": "unknown_furniture",
+    "movable": null,
+    "room": "room_1014"
+   },
+   "geometry": {
+    "center": [
+     5.274,
+     10.42,
+     0.25
+    ],
+    "size_m": [
+     2.1,
+     1.15,
+     0.5
+    ]
+   },
+   "state": {
+    "stamp": "2026-11-30",
+    "by": "lidar map"
+   },
+   "affordances": [],
+   "uncertainty": {
+    "level": "estimated",
+    "note": "라이다가 바닥에서 18 cm 높이로 본 윤곽. 종류와 높이는 모른다"
+   },
+   "prim": "/Site/SceneGraph/furniture_8",
+   "prim_geometry": [
+    "/Site/Scanned/s_0064",
+    "/Site/Scanned/s_0065",
+    "/Site/Scanned/s_0066",
+    "/Site/Scanned/s_0067",
+    "/Site/Scanned/s_0068",
+    "/Site/Scanned/s_0069",
+    "/Site/Scanned/s_0070",
+    "/Site/Scanned/s_0071",
+    "/Site/Scanned/s_0072",
+    "/Site/Scanned/s_0073",
+    "/Site/Scanned/s_0074",
+    "/Site/Scanned/s_0075",
+    "/Site/Scanned/s_0076",
+    "/Site/Scanned/s_0077",
+    "/Site/Scanned/s_0078",
+    "/Site/Scanned/s_0079",
+    "/Site/Scanned/s_0080",
+    "/Site/Scanned/s_0081",
+    "/Site/Scanned/s_0082"
+   ]
+  },
+  {
+   "id": "robot",
+   "type": "agent",
+   "name": "LabRunner",
+   "semantics": {
+    "class": "mobile_robot",
+    "model": "TurtleBot3 Burger"
+   },
+   "geometry": {
+    "pose": [
+     0.018,
+     0.081,
+     0.0
+    ],
+    "size_m": [
+     0.138,
+     0.178,
+     0.192
+    ]
+   },
+   "state": {
+    "at": "P1",
+    "carrying": null,
+    "stamp": "2026-11-30",
+    "by": "simulation start"
+   },
+   "affordances": [
+    "goto",
+    "wait_load",
+    "wait_unload",
+    "say",
+    "wait"
+   ],
+   "constraints": {
+    "needs_width_m": 0.378,
+    "max_speed_mps": 0.22,
+    "cannot": [
+     "문을 열거나 닫기",
+     "물건을 집거나 내려놓기 (팔이 없다. 사람이 싣고 내린다)",
+     "계단이나 턱 넘기"
+    ]
+   },
+   "uncertainty": {
+    "level": "measured"
+   },
+   "prim": "/World/robot"
+  }
+ ],
+ "edges": [
+  {
+   "type": "part_of",
+   "from": "floor_10",
+   "to": "building"
+  },
+  {
+   "type": "part_of",
+   "from": "corridor",
+   "to": "floor_10"
+  },
+  {
+   "type": "part_of",
+   "from": "room_1015",
+   "to": "floor_10"
+  },
+  {
+   "type": "part_of",
+   "from": "room_1014",
+   "to": "floor_10"
+  },
+  {
+   "type": "part_of",
+   "from": "side_room",
+   "to": "floor_10"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_1015",
+   "to": "room_1015"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_1015",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "door_1015",
+   "to": "floor_10"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_1014",
+   "to": "corridor"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_1014",
+   "to": "room_1014"
+  },
+  {
+   "type": "part_of",
+   "from": "door_1014",
+   "to": "floor_10"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_side",
+   "to": "corridor"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_side",
+   "to": "side_room"
+  },
+  {
+   "type": "part_of",
+   "from": "door_side",
+   "to": "floor_10"
+  },
+  {
+   "type": "part_of",
+   "from": "room_w1",
+   "to": "floor_10"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_w1",
+   "to": "corridor"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_w1",
+   "to": "room_w1"
+  },
+  {
+   "type": "part_of",
+   "from": "door_w1",
+   "to": "floor_10"
+  },
+  {
+   "type": "part_of",
+   "from": "room_w2",
+   "to": "floor_10"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_w2",
+   "to": "corridor"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_w2",
+   "to": "room_w2"
+  },
+  {
+   "type": "part_of",
+   "from": "door_w2",
+   "to": "floor_10"
+  },
+  {
+   "type": "part_of",
+   "from": "room_e1",
+   "to": "floor_10"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_e1",
+   "to": "corridor"
+  },
+  {
+   "type": "connected_to",
+   "from": "door_e1",
+   "to": "room_e1"
+  },
+  {
+   "type": "part_of",
+   "from": "door_e1",
+   "to": "floor_10"
+  },
+  {
+   "type": "part_of",
+   "from": "P1",
+   "to": "room_1015"
+  },
+  {
+   "type": "part_of",
+   "from": "P2",
+   "to": "room_1014"
+  },
+  {
+   "type": "part_of",
+   "from": "C_1015",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "C_1014",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "C_side",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "C_north",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "S1",
+   "to": "side_room"
+  },
+  {
+   "type": "part_of",
+   "from": "bin",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "pillar_w",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "wall_sw",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "block_e",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "block_e2",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "bump_w",
+   "to": "corridor"
+  },
+  {
+   "type": "part_of",
+   "from": "furniture_1",
+   "to": "room_1015"
+  },
+  {
+   "type": "part_of",
+   "from": "furniture_2",
+   "to": "room_1015"
+  },
+  {
+   "type": "part_of",
+   "from": "furniture_3",
+   "to": "room_1015"
+  },
+  {
+   "type": "part_of",
+   "from": "furniture_4",
+   "to": "room_1014"
+  },
+  {
+   "type": "part_of",
+   "from": "furniture_5",
+   "to": "room_1014"
+  },
+  {
+   "type": "part_of",
+   "from": "furniture_6",
+   "to": "room_1014"
+  },
+  {
+   "type": "part_of",
+   "from": "furniture_7",
+   "to": "room_1014"
+  },
+  {
+   "type": "part_of",
+   "from": "furniture_8",
+   "to": "room_1014"
+  },
+  {
+   "type": "reachable",
+   "from": "P1",
+   "to": "C_1015",
+   "via": "door_1015",
+   "distance_m": 2.47,
+   "min_clearance_m": 0.4,
+   "wide_enough": true,
+   "verified": "driven",
+   "waypoints": [
+    [
+     0.018,
+     0.081
+    ],
+    [
+     0.981,
+     0.064
+    ],
+    [
+     2.486,
+     0.072
+    ]
+   ]
+  },
+  {
+   "type": "reachable",
+   "from": "P2",
+   "to": "C_1014",
+   "via": "door_1014",
+   "distance_m": 2.39,
+   "min_clearance_m": 0.31,
+   "wide_enough": true,
+   "verified": "driven",
+   "waypoints": [
+    [
+     4.817,
+     10.127
+    ],
+    [
+     3.933,
+     10.249
+    ],
+    [
+     2.432,
+     10.241
+    ]
+   ]
+  },
+  {
+   "type": "reachable",
+   "from": "S1",
+   "to": "C_side",
+   "via": "door_side",
+   "distance_m": 2.29,
+   "min_clearance_m": 0.41,
+   "wide_enough": true,
+   "verified": "observed",
+   "waypoints": [
+    [
+     0.213,
+     -2.499
+    ],
+    [
+     0.965,
+     -2.382
+    ],
+    [
+     2.498,
+     -2.374
+    ]
+   ]
+  },
+  {
+   "type": "reachable",
+   "from": "C_side",
+   "to": "C_1015",
+   "via": null,
+   "distance_m": 2.45,
+   "min_clearance_m": 0.99,
+   "wide_enough": true,
+   "verified": "observed",
+   "waypoints": [
+    [
+     2.498,
+     -2.374
+    ],
+    [
+     2.486,
+     0.072
+    ]
+   ]
+  },
+  {
+   "type": "reachable",
+   "from": "C_1015",
+   "to": "C_1014",
+   "via": null,
+   "distance_m": 10.17,
+   "min_clearance_m": 0.53,
+   "wide_enough": true,
+   "verified": "driven",
+   "waypoints": [
+    [
+     2.486,
+     0.072
+    ],
+    [
+     2.432,
+     10.241
+    ]
+   ]
+  },
+  {
+   "type": "reachable",
+   "from": "C_1014",
+   "to": "C_north",
+   "via": null,
+   "distance_m": 3.47,
+   "min_clearance_m": 0.42,
+   "wide_enough": true,
+   "verified": "observed",
+   "waypoints": [
+    [
+     2.432,
+     10.241
+    ],
+    [
+     2.414,
+     13.713
+    ]
+   ]
+  },
+  {
+   "type": "at",
+   "from": "robot",
+   "to": "P1"
+  }
+ ]
+}

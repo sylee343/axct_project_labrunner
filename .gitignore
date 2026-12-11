@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+exp/out/
+llm/out/
+sim/isaac/out/
+mapping/work/
+mapping/bags/

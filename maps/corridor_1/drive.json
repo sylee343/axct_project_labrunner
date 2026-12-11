@@ -1,0 +1,111 @@
+{
+ "start_unix": 1796021642.5065134,
+ "duration_s": 380.0,
+ "scan": {
+  "count": 3799,
+  "hz": 10.03,
+  "points_per_scan": {
+   "378": 1,
+   "380": 1,
+   "381": 1,
+   "384": 1,
+   "386": 1,
+   "387": 1,
+   "391": 1,
+   "394": 2,
+   "396": 2,
+   "397": 10,
+   "398": 304,
+   "399": 1114,
+   "400": 1426,
+   "401": 752,
+   "402": 153,
+   "403": 11,
+   "404": 3,
+   "405": 3,
+   "406": 4,
+   "407": 2,
+   "409": 1,
+   "411": 1,
+   "414": 1,
+   "416": 3
+  },
+  "valid_fraction": 0.966,
+  "gaps_over_0.5s": []
+ },
+ "odom": {
+  "count": 7580,
+  "hz": 20.0,
+  "path_m": 30.03,
+  "net_m": 0.23,
+  "turned_deg": 991.0,
+  "max_speed": 0.177,
+  "max_turn_rate": 0.82,
+  "twist_spikes": 4,
+  "gaps_over_0.5s": []
+ },
+ "joy_messages": 6797,
+ "cmd_vel_messages": 6889,
+ "battery_v": {
+  "start": 12.31,
+  "end": 12.22,
+  "min": 12.22
+ },
+ "tags": {
+  "source": "tag",
+  "pressed": 8,
+  "undone": 0,
+  "from_tag_topic": 8,
+  "from_joy_buttons": 8,
+  "final": [
+   {
+    "seq": 1,
+    "kind": "place",
+    "button": "B",
+    "stamp": 1796021648.950128
+   },
+   {
+    "seq": 2,
+    "kind": "door",
+    "button": "A",
+    "stamp": 1796021663.7464764
+   },
+   {
+    "seq": 3,
+    "kind": "door",
+    "button": "A",
+    "stamp": 1796021812.649874
+   },
+   {
+    "seq": 4,
+    "kind": "place",
+    "button": "B",
+    "stamp": 1796021825.0927384
+   },
+   {
+    "seq": 5,
+    "kind": "place",
+    "button": "B",
+    "stamp": 1796021833.7397459
+   },
+   {
+    "seq": 6,
+    "kind": "door",
+    "button": "A",
+    "stamp": 1796021845.447458
+   },
+   {
+    "seq": 7,
+    "kind": "door",
+    "button": "A",
+    "stamp": 1796021994.2625043
+   },
+   {
+    "seq": 8,
+    "kind": "place",
+    "button": "B",
+    "stamp": 1796022005.2578654
+   }
+  ]
+ }
+}

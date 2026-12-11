@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabRunner 심부름 콘솔</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #F3F5FA; --panel: #FFFFFF; --ink: #16213A; --muted: #5B6478; --line: #D9DEE9;
+  --accent: #1D4ED8; --accent-soft: #E3ECFF; --on-accent: #FFFFFF;
+  --ok: #15803D; --warn: #B45309; --bad: #B91C1C; --wall: #8A93A6; --assumed: #B9C9DE; --leaf: #A8642A; --scanned: #D99A1F; --object: #2F8F5B;
+  --floor: #FFFFFF; --floor2: #F6EEDF; --thing: #EA580C; --lane: #15803D; --lidar: #7C3AED;
+}
+body.real { --accent: #C2410C; --accent-soft: #FCE9DD; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0E1422; --panel: #171F36; --ink: #E8ECF6; --muted: #9AA5BF; --line: #2C3757;
+          --accent: #7AA2FF; --accent-soft: #1A2850; --on-accent: #0B1330;
+          --ok: #4ADE80; --warn: #FBBF24; --bad: #F87171; --wall: #7C869C; --assumed: #44506B; --leaf: #C98A4E; --scanned: #E0B050; --object: #4FB07A;
+          --floor: #1E2946; --floor2: #2A2C3F; --thing: #FB923C; --lane: #4ADE80; --lidar: #C4B5FD; }
+  body.real { --accent: #F2874B; --accent-soft: #3B2416; --on-accent: #1A0F08; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: .45; cursor: default; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; background: var(--panel); border-bottom: 4px solid var(--accent); }
+.brand { font-weight: 700; font-size: 17px; }
+.brand span { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 14px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; background: transparent; padding: 7px 14px; min-height: 38px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.badges { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { padding: 4px 10px; border-radius: 999px; font-size: 13px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.badge.ok { color: var(--ok); border-color: currentColor; }
+.badge.warn { color: var(--warn); border-color: currentColor; }
+.badge.bad { color: var(--bad); border-color: currentColor; font-weight: 700; }
+main { display: grid; grid-template-columns: minmax(310px, 390px) minmax(0, 1fr); gap: 14px; padding: 14px 16px 28px; max-width: 1960px; margin: 0 auto; }
+.views2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (min-width: 1500px) { .views2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.views2 > .panel { margin-top: 0; }
+.views2 + .panel { margin-top: 14px; }
+.video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #05070D; }
+.video img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.video .overlay { position: absolute; left: 10px; top: 8px; padding: 3px 9px; border-radius: 8px; background: rgba(5, 7, 13, .62); color: #fff; font-size: 13px; }
+.video .off { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; color: #9AA5BF; font-size: 14px; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } .badges { margin-left: 0; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.panel + .panel { margin-top: 14px; }
+.panel h2 { margin: 0 0 10px; font-size: 14px; color: var(--muted); font-weight: 600; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.head h2 { margin: 0; }
+.row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; }
+.row .name { flex: 1; min-width: 0; }
+.row .name small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+.mini { min-height: 32px; padding: 3px 11px; border-radius: 8px; border: 1px solid var(--line); background: transparent; font-size: 13px; white-space: nowrap; }
+.mini.pri { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+select.mini { padding-right: 4px; }
+pre.out { margin: 10px 0 0; padding: 8px 10px; max-height: 170px; overflow: auto; border-radius: 8px; background: var(--bg); border: 1px solid var(--line);
+          font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+pre.out:empty { display: none; }
+textarea, input[type=text] { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+textarea { resize: vertical; min-height: 58px; font-size: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.chip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 13px; color: var(--muted); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.field label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.field output { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+.field select, .field input[type=text] { margin-top: 3px; padding: 7px 9px; width: 100%; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 26px; }
+.btns { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 12px; }
+.big { min-height: 54px; border-radius: 12px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 700; }
+.big.stop { border-color: var(--bad); background: var(--bad); color: #fff; }
+#err { min-height: 1.4em; margin-top: 8px; color: var(--bad); font-weight: 600; font-size: 14px; }
+#ask { display: none; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); border: 2px solid var(--accent); }
+#ask.show { display: block; }
+#ask p { margin: 0 0 10px; font-weight: 600; }
+#ask button { width: 100%; }
+.mapbox { width: 100%; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
+canvas { width: 100%; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 5px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 12px; }
+.stat { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; min-width: 0; }
+.stat span { display: block; font-size: 12px; color: var(--muted); }
+.stat b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.stat.alert b { color: var(--bad); }
+#steps { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin-top: 10px; min-height: 30px; font-size: 14px; }
+#steps .s { padding: 2px 10px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); }
+#steps .s.done { color: var(--ok); border-color: currentColor; }
+#steps .s.now { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+.verdict { display: none; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-weight: 700; margin-top: 10px; }
+.verdict.ok, .verdict.bad, .verdict.warn { display: block; }
+.verdict.ok { color: var(--ok); border-color: currentColor; }
+.verdict.warn { color: var(--warn); border-color: currentColor; }
+.verdict.bad { color: var(--bad); border-color: currentColor; }
+.verdict small { display: block; font-weight: 400; color: var(--muted); }
+#log { max-height: 330px; overflow: auto; font-size: 14px; }
+#log div { display: grid; grid-template-columns: 58px 1fr; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); }
+#log div:first-child { border-top: 0; }
+#log time { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+#log .big { font-weight: 600; background: none; border: 0; min-height: 0; color: inherit; font-size: inherit; border-radius: 0; }
+#log .tw { color: var(--muted); }
+#llm { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 13px; }
+#llm span { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+#llm span.slow { color: var(--warn); border-color: currentColor; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+ul.things { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+ul.things li { padding: 5px 0; border-top: 1px solid var(--line); }
+ul.things li:first-child { border-top: 0; }
+ul.things small { color: var(--muted); display: block; font-size: 12px; }
+.note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">LabRunner<span>심부름 콘솔</span></div>
+  <div class="seg" id="targets" aria-label="대상">
+    <button data-t="real">실제 로봇</button><button data-t="test">시험 (시뮬레이터 속 로봇)</button><button data-t="sim">시뮬레이션</button>
+  </div>
+  <div class="badges">
+    <span class="badge" id="b-conn">콘솔</span>
+    <span class="badge" id="b-llm">언어 모델</span>
+    <span class="badge" id="b-body">로봇</span>
+    <span class="badge" id="b-batt" hidden>배터리</span>
+    <span class="badge" id="b-run">쉬는 중</span>
+  </div>
+</header>
+<main>
+  <div>
+    <div id="ask"><p id="ask-text"></p><button class="big" id="ask-ok">확인</button></div>
+    <section class="panel">
+      <h2>명령</h2>
+      <textarea id="say" maxlength="200" placeholder="로봇에게 시킬 말"></textarea>
+      <div class="chips" id="presets"></div>
+      <div class="grid2">
+        <div class="field"><label>로봇이 있는 곳</label><select id="start"></select></div>
+        <div class="field"><label>놓은 자리 x,y,방향(도)</label><input type="text" id="pose" placeholder="지점에 놓았으면 비워 둠"></div>
+        <div class="field"><label>가장 빠른 속도 <output id="vmax-o"></output></label><input type="range" id="vmax" min="0.05" max="0.22" step="0.01" value="0.12"></div>
+        <div class="field"><label>가장 빠른 회전 <output id="wmax-o"></output></label><input type="range" id="wmax" min="0.3" max="1.2" step="0.1" value="0.8"></div>
+      </div>
+      <div class="field" id="obst-field" style="margin-top:10px"><label>시뮬레이터에 놓을 물체 (이름@x,y)</label><input type="text" id="obst" placeholder="예: cart@2.03,6.2  box@2.46,3.0"></div>
+      <div class="btns"><button class="big" id="go">시작</button><button class="big stop" id="stop" disabled>정지</button></div>
+      <div id="err"></div>
+      <p class="note" id="go-note"></p>
+    </section>
+    <section class="panel">
+      <h2>준비</h2>
+      <div class="row"><span class="dot" id="d-llm"></span><div class="name">언어 모델<small id="t-llm">확인 중</small></div>
+        <select class="mini" id="llm-model"><option value="fast">빠른 설정</option><option value="base">기본 설정</option></select>
+        <button class="mini pri" id="llm-on">켜기</button><button class="mini" id="llm-off">끄기</button></div>
+      <div class="row" id="r-sim"><span class="dot" id="d-sim"></span><div class="name" id="n-sim">시뮬레이터<small id="t-sim">확인 중</small></div>
+        <button class="mini pri" id="sim-on">켜기</button><button class="mini" id="sim-off">끄기</button></div>
+      <div class="row" id="r-laptop"><span class="dot" id="d-laptop"></span><div class="name">노트북<small id="t-laptop">확인 중</small></div></div>
+      <div class="row" id="r-robot"><span class="dot" id="d-robot"></span><div class="name">로봇의 구동부<small id="t-robot">확인 중</small></div>
+        <button class="mini pri" id="bringup-on">켜기</button><button class="mini" id="bringup-off">끄기</button></div>
+      <div class="row" id="r-check"><span class="dot" id="d-check"></span><div class="name">주행 전 점검<small>로봇은 움직이지 않는다. 시작하는 지점에 놓고 돌린다</small></div>
+        <button class="mini pri" id="check-go">점검</button></div>
+      <pre class="out" id="job-out"></pre>
+    </section>
+    <section class="panel">
+      <div class="head"><h2>트윈에 남아 있는 것</h2><button class="mini" id="forget">처음 상태로</button></div>
+      <ul class="things" id="things"></ul>
+      <p class="note" id="twin-note"></p>
+    </section>
+    <section class="panel">
+      <div class="head"><h2>지난 기록</h2><button class="mini" id="hist-live" hidden>지금 화면으로</button></div>
+      <select id="hist" class="mini" style="width:100%"></select>
+    </section>
+  </div>
+  <div>
+    <div class="views2">
+    <section class="panel">
+      <div class="head"><h2>트윈 화면 (Isaac Sim)</h2>
+        <span class="seg" id="tviews"><button data-v="overview">전체</button><button data-v="route">경로</button><button data-v="top">위에서</button><button data-v="follow">따라가기</button><button data-v="chase">뒤에서</button></span></div>
+      <div class="video"><img id="twin-img" alt=""><div class="overlay" id="twin-ov" hidden></div><div class="off" id="twin-off"></div></div>
+      <p class="note" id="twin-what"></p>
+    </section>
+    <section class="panel">
+      <div class="head"><h2 id="map-title">지도</h2>
+        <div><span class="seg" id="views"><button data-v="drive" class="on">주행 구간</button><button data-v="all">전체</button></span>
+        <span class="seg" id="rots"><button data-r="site" class="on">북쪽이 오른쪽</button><button data-r="north">북쪽이 위</button></span></div></div>
+      <div class="mapbox"><canvas id="map" width="1600" height="800"></canvas></div>
+      <div class="legend">
+        <span><i style="border-color:var(--accent)"></i>따라가는 길 · 지나온 길</span>
+        <span><i style="border-color:var(--bad)"></i>막힌 길</span>
+        <span><i style="border-color:var(--lane)"></i>우회로 (지날 수 있음)</span>
+        <span><i style="border-color:var(--muted);border-top-style:dashed"></i>우회로 (좁음)</span>
+        <span><i style="border-color:var(--thing)"></i>트윈에 넣은 물체 (길을 막음)</span>
+        <span><i style="border-color:var(--thing);border-top-style:dashed"></i>본 물체 (길을 막지 않음)</span>
+        <span><i style="border-color:var(--lidar);border-top-style:dotted"></i>라이다</span>
+        <span id="lg-truth"><i style="border-color:var(--muted);border-top-style:dotted"></i>시뮬레이터의 실제 물체와 로봇</span>
+      </div>
+      <div id="steps"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="stats">
+        <div class="stat"><span>지난 시간</span><b id="s-time">–</b></div>
+        <div class="stat"><span>있는 곳</span><b id="s-place">–</b></div>
+        <div class="stat"><span>속도 명령</span><b id="s-cmd">–</b></div>
+        <div class="stat" id="st-loc"><span>벽에 붙는 라이다 점</span><b id="s-loc">–</b></div>
+        <div class="stat" id="st-rtt"><span>서버 ↔ 노트북</span><b id="s-rtt">–</b></div>
+        <div class="stat"><span>길 고침 · 안전 정지</span><b id="s-rep">–</b></div>
+      </div>
+    </section>
+    </div>
+    <section class="panel">
+      <h2>일어난 일</h2>
+      <div id="log"></div>
+      <div id="llm"></div>
+      <details><summary>프로그램이 낸 글 그대로</summary><pre class="out" id="raw" style="max-height:260px"></pre></details>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+const PRESETS = ['복도로 나가서 1015호 문 앞에 가 있어', '1014호에 물건을 가져다 두고 와', '복도 북쪽 끝까지 가서 둘러보고 돌아와', '1014호에 가서 물건을 받아 와'];
+const KIND = {plan: '계획', plan_retry: '계획 (고쳐 물음)', repair: '길 고치기', repair_retry: '길 고치기 (고쳐 물음)', continue: '다시 계획', continue_retry: '다시 계획 (고쳐 물음)'};
+const ASK_BTN = {start: '출발', wait_load: '실었음', wait_unload: '내렸음', confirm: '확인'};
+let site = null, status = {}, jobs = {}, allowReal = false, lastSeq = 0, connected = false;
+let target = localStorage.getItem('lr_target') || 'test';
+let run = {state: 'idle', args: null}, tick = null, lidar = null, trail = [], twin = null, route = null, steps = null, ask = null, result = null, llm = [];
+let hist = null, view = 'drive', rot = 'site', geo = null, dirty = true, jobShown = '', stopWhy = '', robotAt = null;
+
+// ── 서버와 주고받기 ──
+async function post(path, body) {
+  try {
+    const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+    return await r.json();
+  } catch (e) { return {ok: false, error: '콘솔에 닿지 않습니다'}; }
+}
+function connect() {
+  const es = new EventSource('/api/stream');
+  es.onopen = () => { connected = true; badges(); };
+  es.onerror = () => { connected = false; badges(); };
+  es.onmessage = e => { const m = JSON.parse(e.data); if (m.t !== 'init' && m.seq <= lastSeq) return; handle(m); };
+}
+function resetRun() { stopWhy = ''; tick = null; lidar = null; trail = []; route = null; steps = null; ask = null; result = null; llm = []; $('log').textContent = ''; $('raw').textContent = ''; $('llm').textContent = ''; }
+function handle(m, replay) {
+  if (m.seq) lastSeq = Math.max(lastSeq, m.seq);
+  switch (m.t) {
+    case 'init':
+      lastSeq = m.seq; allowReal = m.allow_real; status = m.status; jobs = m.jobs || {};
+      resetRun(); run = {state: m.mission.state, args: m.mission.args};
+      for (const x of m.mission.msgs) handle(x, true);
+      trail = m.mission.trail || []; if (m.mission.tick) onTick(m.mission.tick); ask = m.mission.ask;
+      if (run.args) setTarget(run.args.robot, true); else setTarget(target, true);
+      for (const n of Object.keys(jobs)) if ((jobs[n].lines || []).length) jobShown = n;
+      showJob(); loadTwin(); loadHist(); break;
+    case 'status': status = m.status; break;
+    case 'job':
+      jobs[m.name] = jobs[m.name] || {lines: []};
+      if ('running' in m) { jobs[m.name].running = m.running; jobs[m.name].rc = m.rc; if (m.running) jobs[m.name].lines = []; }
+      if (m.line) { jobs[m.name].lines.push(m.line); if (jobs[m.name].lines.length > 200) jobs[m.name].lines.shift(); }
+      jobShown = m.name; showJob(); break;
+    case 'started': resetRun(); hist = null; run = {state: 'running', args: m.args}; setTarget(m.args.robot, true); break;
+    case 'hello': twin = m.twin; if (run.args) run.args.start = m.start; break;
+    case 'robot': {
+      onTick({pose: m.pose, loc: m.loc, ranges_cm: m.ranges_cm, robot: m.status, sim_time: 0, place: run.args && run.args.start, cmd: [0, 0]});
+      const deg = a => Math.round(((a * 180 / Math.PI) + 540) % 360 - 180), tr = m.tries || [];
+      addLog(null, `지도에서 로봇의 자리를 찾음: (${m.pose[0].toFixed(2)}, ${m.pose[1].toFixed(2)}), 방향 ${deg(m.pose[2])}도, 라이다 점의 ${Math.round(((m.loc || {}).inliers || 0) * 100)}% 가 벽에 붙음`
+        + (tr.length > 1 ? ` (맞춰 본 방향: ${tr.map(t => `${deg(t.told[2])}도 ${Math.round(t.inliers * 100)}%`).join(', ')})` : ''), 'tw');
+      break; }
+    case 'ask': ask = m; break;
+    case 'answered': ask = null; break;
+    case 'event': if (!['measured', 'sighted', 'sight_gone'].includes(m.kind)) addLog(m.sim_time, m.text, m.big ? 'big' : ''); break;      // 크기를 잰 것은 트윈의 기록(twin_note)으로 한 번만 보인다
+    case 'twin_note': addLog(null, m.text, 'tw'); break;
+    case 'llm': llm.push(m); showLlm(); break;
+    case 'twin': twin = m; break;
+    case 'route': route = m; break;
+    case 'step': steps = m; break;
+    case 'tick': onTick(m); break;
+    case 'text': { const r = $('raw'); r.textContent += m.line + '\n'; if (r.textContent.length > 40000) r.textContent = r.textContent.slice(-30000); if (!replay) r.scrollTop = r.scrollHeight; break; }
+    case 'refused_start':
+      result = {bad: true, text: '시작하지 않음', small: m.text || (m.off_m > 0.6 ? `로봇이 시작하는 지점에서 ${m.off_m} m 떨어져 있다. 지점에 놓거나 가까운 지점을 시작하는 지점으로 고른다` : '지도에서 로봇의 자리를 찾지 못했다. 놓은 자리와 방향을 확인한다')};
+      if (!replay) $('err').textContent = '시작하지 않음: ' + result.small;      // 시작 단추 바로 아래에도 보인다
+      break;
+    case 'stop_reason': stopWhy = m.why; break;
+    case 'stopped': if (!result) result = {bad: true, text: '멈춤', small: m.why === '멈춤' ? stopWhy : m.why}; ask = null; break;
+    case 'result':
+      result = {bad: !m.success, text: `${m.outcome_text} (${Math.round(m.seconds)}초)` + (m.why ? ` — ${m.why}` : ''), small: `로봇은 ${m.final_place} 에 있다 · 기록 ${m.file}`};
+      twin = m.twin; ask = null; break;
+    case 'ended':
+      run.state = 'idle'; ask = null; if (!replay) $('start').value = '';      // 다음 심부름은 끝난 자리에서 이어 간다
+      if (!result) result = {bad: true, text: '끝남', small: m.rc ? '프로그램이 낸 글을 확인하세요 (아래)' : ''};
+      if (!replay) { loadTwin(); loadHist(); } break;
+    case 'twin_reset': loadTwin(); break;
+  }
+  if (!replay) { dirty = true; ui(); }
+}
+function onTick(m) {
+  tick = Object.assign({}, tick, m);
+  if (m.ranges_cm) lidar = {pose: m.pose, r: m.ranges_cm};
+  const p = m.pose, q = trail[trail.length - 1];
+  if (!q || Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]) > 0.03) trail.push([p[0], p[1]]);
+}
+function addLog(t, text, cls) {
+  const d = document.createElement('div'), tm = document.createElement('time'), s = document.createElement('span');
+  tm.textContent = t == null ? '' : t.toFixed(1) + '초'; s.textContent = text; if (cls) s.className = cls;
+  d.append(tm, s); const box = $('log'), stick = box.scrollTop + box.clientHeight > box.scrollHeight - 30;
+  box.append(d); if (stick) box.scrollTop = box.scrollHeight;
+}
+function showLlm() {
+  const box = $('llm'); box.textContent = '';
+  for (const c of llm) { const s = document.createElement('span'); s.textContent = `${KIND[c.kind] || c.kind} ${c.seconds.toFixed(2)}초`; if (c.seconds > 2 || (c.problems || []).length) s.className = 'slow'; box.append(s); }
+}
+function showJob() {
+  const j = jobs[jobShown]; const o = $('job-out');
+  o.textContent = j ? (j.lines || []).slice(-60).join('\n') : ''; o.scrollTop = o.scrollHeight;
+}
+
+// ── 화면 ──
+function setTarget(t, quiet) {
+  if (t === 'real' && !allowReal && run.state === 'idle') t = 'test';
+  target = t; localStorage.setItem('lr_target', t);
+  document.body.classList.toggle('real', t === 'real');
+  for (const b of $('targets').children) b.classList.toggle('on', b.dataset.t === t);
+  const real = t === 'real';
+  for (const id of ['r-laptop', 'r-robot', 'r-check', 'st-loc', 'st-rtt']) $(id).hidden = t === 'sim' || (!real && id.startsWith('r-'));
+  $('obst-field').hidden = real; $('lg-truth').hidden = real;
+  $('n-sim').firstChild.textContent = real ? '트윈 화면 (시뮬레이터)' : '시뮬레이터';
+  if (!quiet) { loadTwin(); dirty = true; ui(); }
+}
+function setDot(id, cls) { $(id).className = 'dot ' + (cls || ''); }
+function badge(id, text, cls) { const b = $(id); b.textContent = text; b.className = 'badge ' + (cls || ''); }
+function badges() {
+  badge('b-conn', connected ? '콘솔 연결됨' : '콘솔 끊김', connected ? 'ok' : 'bad');
+  const L = status.llm || {};
+  badge('b-llm', L.up ? `언어 모델 ${/fast/.test(L.model || '') ? '빠른 설정' : '기본 설정'}` : (L.starting ? '언어 모델 켜는 중' : '언어 모델 꺼짐'), L.up ? 'ok' : (L.starting ? 'warn' : 'bad'));
+  if (target === 'real') {
+    const R = status.robot, live = run.state !== 'idle' && tick && tick.robot;
+    if (live) badge('b-body', `라이다 초당 ${tick.robot.scan_hz ?? '?'}번`, tick.alive === false ? 'bad' : 'ok');
+    else badge('b-body', !status.laptop ? '노트북 연결 안 됨' : (R && R.bringup ? '로봇 구동부 켜짐' : (R && R.reach ? '로봇 구동부 꺼짐' : '로봇 연결 안 됨')), status.laptop && R && R.bringup ? 'ok' : 'warn');
+  } else badge('b-body', (status.sim || {}).up ? '시뮬레이터 켜짐' : ((status.sim || {}).starting ? '시뮬레이터 켜는 중' : '시뮬레이터 꺼짐'), (status.sim || {}).up ? 'ok' : 'warn');
+  const v = tick && tick.robot && tick.robot.battery, bb = $('b-batt');
+  bb.hidden = !(target !== 'sim' && run.state !== 'idle' && v != null);
+  if (!bb.hidden) badge('b-batt', `배터리 ${v.toFixed(2)} V`, v > 11.3 ? 'ok' : (v > 11.0 ? 'warn' : 'bad'));
+  badge('b-run', run.state === 'running' ? '심부름 중' : (run.state === 'stopping' ? '멈추는 중' : '쉬는 중'), run.state === 'idle' ? '' : 'warn');
+}
+function ui() {
+  badges();
+  const L = status.llm || {}, Sm = status.sim || {}, R = status.robot, busy = run.state !== 'idle';
+  setDot('d-llm', L.up ? 'ok' : (L.starting ? 'warn' : 'bad'));
+  $('t-llm').textContent = L.up ? `${L.model} (GPU ${L.gpus})` : (L.starting ? '켜는 중 (1 ~ 3분)' : '꺼짐');
+  $('llm-on').disabled = L.up || L.starting; $('llm-off').disabled = !L.up || busy; $('llm-model').disabled = L.up || L.starting;
+  if (L.up) $('llm-model').value = /fast/.test(L.model || '') ? 'fast' : 'base';
+  setDot('d-sim', Sm.up ? 'ok' : (Sm.starting ? 'warn' : 'bad'));
+  $('t-sim').textContent = Sm.up ? (Sm.video ? '켜짐' : '켜짐 (그림 없이 켜져 있다: 껐다 켜면 트윈 화면이 나온다)') : (Sm.starting ? '켜는 중 (1 ~ 2분)' : (target === 'real' ? '꺼짐 (없어도 주행은 된다)' : '꺼짐'));
+  // 트윈 화면
+  const tv = Sm.up && Sm.video;
+  $('twin-off').hidden = tv; $('twin-img').hidden = !tv; $('twin-ov').hidden = !tv;
+  $('twin-off').textContent = Sm.up ? '시뮬레이터가 그림 없이 켜져 있다. 준비에서 껐다 켜면 나온다.' : (Sm.starting ? '시뮬레이터를 켜는 중이다 (1 ~ 2분).' : '시뮬레이터가 꺼져 있다. 준비에서 켜면 트윈의 3D 장면이 여기에 나온다.');
+  $('twin-ov').textContent = target === 'real' ? (Sm.mirror ? '실제 로봇을 비추는 중' : '트윈 환경') : '시뮬레이터 속 로봇';
+  $('twin-what').textContent = target === 'real'
+    ? '실제 로봇이 추정한 자리로 로봇 모형이 따라 움직이고, 주행하며 트윈에 넣은 물체가 주황 상자로 선다 (높이는 알 수 없어 0.5 m 로 그린다).'
+    : '시뮬레이터 속 로봇이 다니는 장면이다. 빨간 물체는 시뮬레이터에 놓은 실제 물체이고, 로봇이 트윈에 넣은 것은 오른쪽 지도에 나온다.';
+  for (const b of $('tviews').children) { b.classList.toggle('on', tv && b.dataset.v === Sm.view); b.disabled = !tv; }
+  $('sim-on').disabled = Sm.up || Sm.starting; $('sim-off').disabled = !Sm.up || busy;
+  setDot('d-laptop', status.laptop == null ? '' : (status.laptop ? 'ok' : 'bad'));
+  $('t-laptop').textContent = status.laptop == null ? '확인 중' : (status.laptop ? '서버에서 닿는다' : '닿지 않는다: 노트북의 SSH 터널을 확인');
+  const bj = jobs.bringup || {};
+  setDot('d-robot', R == null ? '' : (R.bringup ? 'ok' : (R.reach ? 'warn' : 'bad')));
+  $('t-robot').textContent = R == null ? '확인 중' : (R.bringup ? (bj.running ? '켜짐 (이 페이지에서 켬)' : '켜짐 (다른 터미널에서 켬)') : (bj.running ? '켜는 중' : (R.reach ? '꺼짐' : '로봇에 닿지 않는다 (전원, Wi-Fi)')));
+  $('bringup-on').disabled = !!bj.running || (R && R.bringup) || !status.laptop; $('bringup-off').disabled = !bj.running || (busy && target === 'real');
+  const cj = jobs.check || {};
+  setDot('d-check', cj.running ? 'warn' : (cj.rc === 0 ? 'ok' : (cj.rc == null ? '' : 'bad')));
+  $('check-go').disabled = !!cj.running || busy; $('check-go').textContent = cj.running ? '점검 중' : '점검';
+  $('go').disabled = busy; $('stop').disabled = !busy;
+  $('go').textContent = target === 'real' ? '시작 (실제 로봇)' : '시작';
+  $('go-note').textContent = target === 'real'
+    ? (allowReal ? '시작을 누르면 로봇에 연결해 지도에서 자리를 찾고, 그 결과를 보여 준 뒤 출발 확인을 한 번 더 받는다. 멈추려면 정지 단추나 Esc.' : '이 콘솔은 실제 로봇을 시킬 수 없게 켜져 있다. 서버에서 bash web/mission.sh --real 로 다시 켠다.')
+    : (target === 'test' ? '실제 주행과 같은 프로그램을 시뮬레이터 속 로봇으로 돌린다 (위치는 라이다로 추정). 실제 로봇은 움직이지 않는다.' : '시뮬레이터가 위치를 알려 주는 실험 방식. 실제 로봇은 움직이지 않는다.');
+  for (const b of $('targets').children) b.disabled = busy || (b.dataset.t === 'real' && !allowReal);
+  const a = $('ask'); a.classList.toggle('show', !!ask);
+  if (ask) { $('ask-text').textContent = ask.text.replace(/\. (시작하려면|실었으면|내렸으면) Enter$/, '.').replace(/, 멈추려면 Ctrl\+C/, ''); $('ask-ok').textContent = ASK_BTN[ask.kind] || '확인'; }
+  // 동작 목록
+  const sb = $('steps'); sb.textContent = '';
+  if (steps && !hist) steps.steps.forEach((s, i) => {
+    if (i) sb.append('→');
+    const e = document.createElement('span'); e.className = 's' + (i < steps.i ? ' done' : (i === steps.i && run.state !== 'idle' ? ' now' : (i === steps.i && result && !result.bad ? ' done' : '')));
+    e.textContent = {wait_load: '싣기', wait_unload: '내리기', goto: s[1], wait: '기다림', say: '말하기'}[s[0]] || s[0]; sb.append(e);
+  });
+  const v = $('verdict'), rs = hist ? {bad: !['done', 'reported_blocked', 'refused'].includes(hist.outcome), text: `${hist.outcome_text} (${Math.round(hist.seconds)}초)` + (hist.why ? ` — ${hist.why}` : ''), small: `${hist.when} · ${hist.command}`} : result;
+  v.className = 'verdict' + (rs ? (rs.bad ? ' bad' : ' ok') : ''); v.textContent = rs ? rs.text : '';
+  if (rs && rs.small) { const sm = document.createElement('small'); sm.textContent = rs.small; v.append(sm); }
+  // 숫자
+  const t = hist ? null : tick;
+  $('s-time').textContent = hist ? `${Math.round(hist.seconds)}초` : (t ? `${(t.sim_time || 0).toFixed(0)}초` : '–');
+  $('s-place').textContent = hist ? hist.final_place : (t ? (t.place || '–') + (t.carrying ? ' · 물건 실음' : '') : (robotAt ? (robotAt.place || '지점 사이') : '–'));
+  $('s-cmd').textContent = t && t.cmd ? `${t.cmd[0].toFixed(2)} m/s · ${t.cmd[1].toFixed(2)}` : '–';
+  const q = hist ? (hist.localization || {}).inliers_median : (t && t.loc ? t.loc.inliers : null);
+  $('s-loc').textContent = q == null ? '–' : `${Math.round(q * 100)}%`; $('st-loc').classList.toggle('alert', q != null && q < 0.5);
+  const rtt = t && t.link && t.link.rtt_ms; $('s-rtt').textContent = rtt ? `${rtt.median} ms` : '–';
+  $('s-rep').textContent = hist ? `${hist.repairs ?? 0} · ${hist.safety_stops ?? 0}` : (t && t.repairs != null ? `${t.repairs} · ${t.safety_stops}` : '–');
+  $('map-title').textContent = hist ? `지도 — 지난 기록 ${hist.name}` : '지도';
+  $('hist-live').hidden = !hist;
+  showThings();
+}
+function showThings() {
+  const ul = $('things'); ul.textContent = '';
+  const things = (twin && twin.things) || {};
+  for (const [id, t] of Object.entries(things)) {
+    const li = document.createElement('li'), sm = document.createElement('small');
+    li.textContent = `${id} — (${t.xy[0].toFixed(2)}, ${t.xy[1].toFixed(2)})`;
+    sm.textContent = (t.measured ? `지나가며 잰 크기 ${t.width.toFixed(2)} × ${t.depth.toFixed(2)} m` : `앞에서 본 폭 ${t.width.toFixed(2)} m (깊이는 아직 가정)`) + ` · ${t.edge.join('–')} 길` + (t.moving ? ' · 움직임' : '');
+    li.append(sm); ul.append(li);
+  }
+  const sights = (twin && twin.sights) || {};
+  for (const [id, o] of Object.entries(sights)) {
+    const li = document.createElement('li'), sm = document.createElement('small');
+    li.textContent = `${id} — (${o.xy[0].toFixed(2)}, ${o.xy[1].toFixed(2)})`;
+    sm.textContent = `길 옆에서 봄 · 보인 크기 ${o.size[0].toFixed(2)} × ${o.size[1].toFixed(2)} m · 길을 막지 않음`;
+    li.append(sm); ul.append(li);
+  }
+  $('twin-note').textContent = Object.keys(things).length + Object.keys(sights).length ? '' : '전에 본 물체가 없다 (지도에서 만든 처음 상태).';
+  $('forget').disabled = run.state !== 'idle';
+}
+async function loadTwin() {
+  if (run.state !== 'idle' || hist) return;
+  try { const d = await (await fetch('/api/twin?robot=' + (target === 'real' ? 'real' : 'sim'))).json(); twin = d.snapshot; robotAt = d.robot_at; showStart(); dirty = true; ui(); } catch (e) {}
+  if (target === 'real') post('/twin/show', {robot: 'real'});      // 쉬는 동안에도 트윈에 남은 물체를 트윈 화면에 세워 둔다
+}
+// 트윈 화면: 시뮬레이터가 그린 그림을 한 장씩 이어 받는다 (앞의 것이 온 뒤에 다음 것을 청해, 느린 연결에서는 저절로 장수가 준다)
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function twinLoop() {
+  let n = 0;
+  for (;;) {
+    const Sm = status.sim || {};
+    if (!(Sm.up && Sm.video) || document.hidden) { await sleep(600); continue; }
+    const t0 = performance.now();
+    try {
+      const r = await fetch('/twin/frame.jpg?after=' + n);
+      if (r.status === 200) {
+        n = +r.headers.get('X-Frame') || n + 1;
+        const img = $('twin-img'), old = img.src; img.src = URL.createObjectURL(await r.blob());
+        if (old.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(old), 500);
+      } else { n = 0; await sleep(400); }
+    } catch (e) { await sleep(800); }
+    const dt = performance.now() - t0; if (dt < 66) await sleep(66 - dt);      // 초당 15장까지
+  }
+}
+// 시작하는 지점: 맨 위는 '이어서' (지난 심부름이 끝난 자리). 로봇을 손으로 옮겼을 때만 지점을 고른다
+function showStart() {
+  const o = $('start').options[0]; if (!o) return;
+  o.textContent = robotAt ? `이어서 (지금 ${robotAt.place || '지점 사이'} 에 있음)` : '처음 자리 (P1)';
+  const p = $('start').value ? site.starts[$('start').value] : null;
+  $('pose').placeholder = p ? `비워 두면 ${p[0]}, ${p[1]}, ${p[2]}도 (방향은 네 쪽을 맞춰 봄)` : '로봇을 옮겼으면 왼쪽에서 지점을 고름';
+  $('pose').disabled = !$('start').value; if (!$('start').value) $('pose').value = '';
+}
+async function loadHist() {
+  try {
+    const list = await (await fetch('/api/history')).json(), sel = $('hist'), cur = sel.value;
+    sel.textContent = ''; sel.append(new Option('기록을 골라 지도에 다시 그린다', ''));
+    const name = {real: '실제', test: '시험', sim: '시뮬'};
+    for (const h of list) sel.append(new Option(`${(h.when || '').slice(5, 16)} [${name[h.robot] || h.robot}] ${h.outcome_text} ${Math.round(h.seconds || 0)}초 · ${h.command}`, h.name));
+    sel.value = cur;
+  } catch (e) {}
+}
+
+// ── 지도 ──
+function setupGeo() {
+  const S = site, rho = (rot === 'site' ? (S.view_rotate_deg || 0) : 0) * Math.PI / 180, cr = Math.cos(rho), sr = Math.sin(rho);
+  const R = (x, y) => [x * cr - y * sr, x * sr + y * cr];
+  let b = S.bounds, pad = 0.4;
+  if (view === 'drive') { const ps = Object.values(S.places); b = [Math.min(...ps.map(p => p[0])), Math.min(...ps.map(p => p[1])), Math.max(...ps.map(p => p[0])), Math.max(...ps.map(p => p[1]))]; pad = 1.7; }
+  const cs = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(p => R(p[0], p[1]));
+  const X0 = Math.min(...cs.map(p => p[0])) - pad, X1 = Math.max(...cs.map(p => p[0])) + pad, Y0 = Math.min(...cs.map(p => p[1])) - pad, Y1 = Math.max(...cs.map(p => p[1])) + pad;
+  const c = $('map'); c.height = Math.round(c.width * (Y1 - Y0) / (X1 - X0));
+  const s = c.width / (X1 - X0);
+  geo = {s, pt: (x, y) => { const q = R(x, y); return [(q[0] - X0) * s, (Y1 - q[1]) * s]; }};
+}
+function line(g, pts, close) { g.beginPath(); pts.forEach((p, i) => { const a = geo.pt(p[0], p[1]); i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); }); if (close) g.closePath(); }
+function box(x, y, th, front, rear, hw) { const c = Math.cos(th), s = Math.sin(th); return [[front, hw], [front, -hw], [-rear, -hw], [-rear, hw]].map(p => [x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c]); }
+function drawRobot(g, pose, ghost) {
+  const rb = site.robot, a = geo.pt(pose[0], pose[1]);
+  if (ghost) { g.strokeStyle = css('--muted'); g.setLineDash([3, 3]); g.lineWidth = 2; line(g, box(pose[0], pose[1], pose[2], rb.front, rb.rear, rb.half_w), true); g.stroke(); g.setLineDash([]); return; }
+  g.strokeStyle = '#F97316'; g.lineWidth = 2.5; g.beginPath(); g.arc(a[0], a[1], Math.max(13, 0.2 * geo.s), 0, 7); g.stroke();
+  g.fillStyle = css('--ink'); line(g, box(pose[0], pose[1], pose[2], rb.front, rb.rear, rb.half_w), true); g.fill();
+  g.fillStyle = '#F97316'; line(g, box(pose[0] + (rb.front - 0.03) * Math.cos(pose[2]), pose[1] + (rb.front - 0.03) * Math.sin(pose[2]), pose[2], 0.03, 0.03, rb.half_w), true); g.fill();
+  const h = geo.pt(pose[0] + 0.42 * Math.cos(pose[2]), pose[1] + 0.42 * Math.sin(pose[2]));
+  g.strokeStyle = '#F97316'; g.lineWidth = 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(h[0], h[1]); g.stroke();
+}
+function draw() {
+  if (!site) return;
+  if (!geo) setupGeo();
+  const c = $('map'), g = c.getContext('2d'), S = site, s = geo.s;
+  const colors = {floor_corridor: '--floor', floor_room: '--floor2', floor_unknown: '--floor2', wall: '--wall', wall_assumed: '--assumed', leaf: '--leaf', panel: '--leaf', scanned: '--scanned', object: '--object'};
+  g.clearRect(0, 0, c.width, c.height); g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const pass of [k => k.startsWith('floor'), k => !k.startsWith('floor')])
+    for (const p of S.polys) { if (!pass(p.kind)) continue; g.fillStyle = css(colors[p.kind] || '--wall'); line(g, p.poly, true); g.fill(); }
+  for (const o of S.circles) { const a = geo.pt(o.c[0], o.c[1]); g.fillStyle = css(colors[o.kind] || '--object'); g.beginPath(); g.arc(a[0], a[1], o.r * s, 0, 7); g.fill(); }
+  g.font = '600 17px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css('--muted');
+  for (const sp of S.spaces) { const a = geo.pt(sp.x, sp.y); if (a[0] > 0 && a[0] < c.width && a[1] > 0 && a[1] < c.height) g.fillText(sp.kind === 'room' ? sp.name + '호' : sp.name, a[0], a[1]); }
+  // 길
+  g.strokeStyle = css('--muted'); g.globalAlpha = .55; g.setLineDash([6, 6]); g.lineWidth = 1.5;
+  for (const e of S.edges) { line(g, e); g.stroke(); }
+  g.setLineDash([]); g.globalAlpha = 1;
+  const tw = hist ? hist.twin : twin, tplaces = Object.assign({}, S.places, (tw && tw.places) || {});
+  if (tw) {
+    for (const e of tw.edges || []) {
+      if (e.blocked_by) { g.strokeStyle = css('--bad'); g.lineWidth = 5; g.globalAlpha = .75; }
+      else if (e.ok) { g.strokeStyle = css('--lane'); g.lineWidth = 3; g.globalAlpha = .9; }
+      else { g.strokeStyle = css('--muted'); g.lineWidth = 2; g.setLineDash([5, 5]); }
+      line(g, e.waypoints); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    }
+    g.fillStyle = css('--lane');
+    for (const [id, p] of Object.entries(tw.places || {})) { const a = geo.pt(p[0], p[1]); g.beginPath(); g.arc(a[0], a[1], 3.5, 0, 7); g.fill(); }
+  }
+  g.font = '13px system-ui, sans-serif'; g.textAlign = 'left';
+  for (const [id, p] of Object.entries(S.places)) { const a = geo.pt(p[0], p[1]); g.fillStyle = css('--accent'); g.beginPath(); g.arc(a[0], a[1], 5, 0, 7); g.fill(); g.fillStyle = css('--ink'); g.fillText(id, a[0] + 8, a[1] - 10); }
+  // 트윈에 넣은 물체
+  if (tw) for (const [id, t] of Object.entries(tw.things || {})) {
+    const u = tplaces[t.edge[0]], v = tplaces[t.edge[1]], th = u && v ? Math.atan2(v[1] - u[1], v[0] - u[0]) : 0;
+    g.fillStyle = css('--thing'); g.globalAlpha = .35; line(g, box(t.xy[0], t.xy[1], th, t.depth / 2, t.depth / 2, t.width / 2), true); g.fill();
+    g.globalAlpha = 1; g.strokeStyle = css('--thing'); g.lineWidth = 2.5; if (!t.measured) g.setLineDash([6, 4]); g.stroke(); g.setLineDash([]);
+    const a = geo.pt(t.xy[0], t.xy[1]); g.fillStyle = css('--ink'); g.font = '600 13px system-ui, sans-serif';
+    g.fillText(id + (t.measured ? ` ${t.width.toFixed(2)}×${t.depth.toFixed(2)}` : ''), a[0] + 10, a[1] + 16);
+  }
+  // 길을 막지 않는 '본 물체': 테두리만 (크기는 지도의 x, y 방향으로 보인 만큼)
+  if (tw) for (const [id, o] of Object.entries(tw.sights || {})) {
+    g.strokeStyle = css('--thing'); g.lineWidth = 2.5; g.setLineDash([5, 4]); line(g, box(o.xy[0], o.xy[1], 0, o.size[0] / 2, o.size[0] / 2, o.size[1] / 2), true); g.stroke(); g.setLineDash([]);
+    g.fillStyle = css('--thing'); g.globalAlpha = .15; g.fill(); g.globalAlpha = 1;
+    const a = geo.pt(o.xy[0], o.xy[1]); g.fillStyle = css('--ink'); g.font = '13px system-ui, sans-serif'; g.fillText(`${id} ${o.size[0].toFixed(2)}×${o.size[1].toFixed(2)}`, a[0] + 10, a[1] + 16);
+  }
+  if (hist) {
+    if (hist.trail.length > 1) { g.strokeStyle = css('--accent'); g.lineWidth = 3; g.globalAlpha = .7; line(g, hist.trail); g.stroke(); g.globalAlpha = 1; }
+    if (hist.final_pose) drawRobot(g, hist.final_pose);
+    return;
+  }
+  // 시뮬레이터의 실제 물체와 로봇 (시험과 시뮬레이션에서만)
+  const tr = tick && tick.truth;
+  if (tr && target !== 'real') {
+    g.strokeStyle = css('--muted'); g.lineWidth = 2; g.setLineDash([3, 4]);
+    for (const [name, pos] of Object.entries(tr.obstacles || {})) {
+      const sh = S.shapes[name.replace(/_.*$/, '')] || S.shapes[name] || ['cyl', 0.2, 0.2];
+      if (sh[0] === 'cyl') { const a = geo.pt(pos[0], pos[1]); g.beginPath(); g.arc(a[0], a[1], sh[1] * s, 0, 7); } else line(g, box(pos[0], pos[1], 0, sh[1], sh[1], sh[2]), true);
+      g.stroke();
+    }
+    g.setLineDash([]);
+    if (tr.pose) drawRobot(g, tr.pose, true);
+  }
+  if (route && run.state !== 'idle') { g.strokeStyle = css('--accent'); g.lineWidth = 5; g.globalAlpha = .35; line(g, route.poly); g.stroke(); g.globalAlpha = 1; }
+  if (trail.length > 1) { g.strokeStyle = css('--accent'); g.lineWidth = 3; g.globalAlpha = .85; line(g, trail); g.stroke(); g.globalAlpha = 1; }
+  if (lidar) {
+    const [x, y, th] = lidar.pose, n = lidar.r.length, cy = Math.cos(th), sy = Math.sin(th); g.fillStyle = css('--lidar');
+    for (let i = 0; i < n; i++) {
+      const r = lidar.r[i] / 100; if (r < 0.06 || r > 12) continue;
+      const a = i * 2 * Math.PI / n, lx = S.lidar_x + r * Math.cos(a), ly = r * Math.sin(a), p = geo.pt(x + lx * cy - ly * sy, y + lx * sy + ly * cy);
+      g.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3);
+    }
+  }
+  if (tick && tick.pose) drawRobot(g, tick.pose);
+  else if (robotAt && run.state === 'idle') drawRobot(g, robotAt.pose);      // 쉬는 동안: 지난 심부름이 끝난 자리
+}
+function frame() { if (dirty) { dirty = false; try { draw(); } catch (e) { console.error(e); } } requestAnimationFrame(frame); }
+
+// ── 단추 ──
+function showErr(r) { $('err').textContent = r && !r.ok && r.error ? r.error : ''; }
+$('targets').onclick = e => { const t = e.target.dataset.t; if (t && run.state === 'idle') { hist = null; $('hist').value = ''; setTarget(t); } };
+$('go').onclick = async () => {
+  hist = null; $('hist').value = '';
+  showErr(await post('/api/start', {say: $('say').value, robot: target, start: $('start').value, start_pose: $('pose').value, vmax: +$('vmax').value, wmax: +$('wmax').value, obstacles: $('obst').value}));
+};
+$('stop').onclick = () => post('/api/stop');
+$('ask-ok').onclick = () => post('/api/confirm');
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && run.state !== 'idle') post('/api/stop'); });
+const svc = (what, act, extra) => async () => showErr(await post('/api/service', Object.assign({what, act}, extra ? extra() : {})));
+$('llm-on').onclick = svc('llm', 'start', () => ({model: $('llm-model').value})); $('llm-off').onclick = svc('llm', 'stop');
+$('sim-on').onclick = svc('sim', 'start'); $('sim-off').onclick = svc('sim', 'stop');
+$('bringup-on').onclick = svc('bringup', 'start'); $('bringup-off').onclick = svc('bringup', 'stop');
+$('check-go').onclick = svc('check', 'go', () => ({start: $('start').value, start_pose: $('pose').value}));
+$('forget').onclick = async () => { if (confirm('트윈에 남은 물체를 모두 지우고 지도에서 만든 처음 상태로 되돌릴까요?')) showErr(await post('/api/forget', {robot: target})); };
+$('hist').onchange = async e => {
+  if (!e.target.value) { hist = null; } else { try { hist = await (await fetch('/api/history/' + e.target.value)).json(); } catch (x) { hist = null; } }
+  if (hist) { $('log').textContent = ''; for (const ev of hist.events) addLog(ev.sim_time, ev.text, ev.big ? 'big' : ''); llm = hist.llm; showLlm(); $('log').scrollTop = 0; }
+  dirty = true; ui();
+};
+$('hist-live').onclick = () => { hist = null; $('hist').value = ''; location.reload(); };
+$('tviews').onclick = async e => { const v = e.target.dataset.v; if (v) { await post('/twin/view', {view: v}); (status.sim || {}).view = v; ui(); } };
+$('views').onclick = e => { if (e.target.dataset.v) { view = e.target.dataset.v; for (const b of $('views').children) b.classList.toggle('on', b === e.target); geo = null; dirty = true; } };
+$('rots').onclick = e => { if (e.target.dataset.r) { rot = e.target.dataset.r; for (const b of $('rots').children) b.classList.toggle('on', b === e.target); geo = null; dirty = true; } };
+for (const id of ['vmax', 'wmax']) { const f = () => { $(id + '-o').textContent = (+$(id).value).toFixed(2) + (id === 'vmax' ? ' m/s' : ' rad/s'); localStorage.setItem('lr_' + id, $(id).value); }; $(id).value = localStorage.getItem('lr_' + id) || $(id).value; $(id).oninput = f; f(); }
+$('say').value = localStorage.getItem('lr_say') || PRESETS[0]; $('say').oninput = () => localStorage.setItem('lr_say', $('say').value);
+for (const p of PRESETS) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = p; b.onclick = () => { $('say').value = p; localStorage.setItem('lr_say', p); }; $('presets').append(b); }
+
+// 페이지가 살아 있다고 알린다 (실제 로봇이 움직이는 동안 이것이 끊기면 콘솔이 세운다). 숨은 탭에서도 느려지지 않게 따로 도는 작업자에서 보낸다
+try {
+  const w = new Worker(URL.createObjectURL(new Blob([`setInterval(() => fetch(${JSON.stringify(location.origin + '/api/alive')}, {method: 'POST', credentials: 'include'}).catch(() => 0), 2000);`], {type: 'text/javascript'})));
+  w.onerror = () => setInterval(() => post('/api/alive'), 2000);
+} catch (e) { setInterval(() => post('/api/alive'), 2000); }
+
+(async () => {
+  site = await (await fetch('/api/site')).json();
+  const names = {P1: 'P1 (1015호 문 안)', P2: 'P2 (1014호 문 안)', C_1015: 'C_1015 (복도, 1015호 앞)', C_1014: 'C_1014 (복도, 1014호 앞)', C_north: 'C_north (복도 북쪽 끝)', C_side: 'C_side', S1: 'S1'};
+  $('start').append(new Option('처음 자리 (P1)', ''));
+  for (const id of Object.keys(site.places)) $('start').append(new Option('옮겨 놓음: ' + (names[id] || id), id));
+  $('start').onchange = showStart;
+  showStart();
+  post('/api/alive'); connect(); frame(); twinLoop();
+})();
+</script>
+</body>
+</html>
