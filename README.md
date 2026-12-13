@@ -1,5 +1,7 @@
 # LabRunner
 
+GitHub: [github.com/sylee343/axct_project_labrunner](https://github.com/sylee343/axct_project_labrunner)
+
 연구실의 두 방(1015호, 1014호) 사이에서 물건을 나르는 TurtleBot3 Burger 심부름 로봇입니다.
 "1014호에 물건을 가져다 두고 와" 같은 명령을 LLM이 3D scene graph를 보고 작업 계획으로 바꾸고,
 주행 중 2D 라이다로 감지한 장애물을 scene graph에 반영해 경로를 다시 계획합니다.
